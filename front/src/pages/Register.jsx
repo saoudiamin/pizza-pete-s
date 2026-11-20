@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { validateRegister } from "../services/authService.jsx";
+import "./Register.css";
 
 const EMPTY = { prenom: "", nom: "", telephone: "", email: "", password: "", confirm: "" };
 

@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import "./Header.css";
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -18,6 +19,7 @@ export default function Header() {
 
       <nav className="nav" aria-label="Navigation principale">
         <NavLink to="/" end>Accueil</NavLink>
+        <a href="/#menu">Menu</a>
       </nav>
 
       <div className="header-actions">

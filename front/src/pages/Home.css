@@ -1,0 +1,59 @@
+.home-page {
+  position: relative;
+  min-height: calc(100vh - 72px - 92px);
+  isolation: isolate;
+  padding-bottom: 2rem;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 75vh;
+  width: 100%;
+  padding: 3rem 8%;
+  background: transparent;
+}
+
+.hero-text {
+  background: transparent !important;
+  padding: 2rem 0;
+  border-radius: 0;
+  max-width: 650px;
+  color: #ffffff;
+}
+
+.hero-text h1 {
+  color: #ffffff;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-shadow: 0 3px 15px rgba(0, 0, 0, 0.6);
+}
+
+.hero-text h1 span {
+  color: #ffb347;
+}
+
+.hero-text p {
+  color: #ffffff;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  max-width: 550px;
+}
+
+.menu-panel {
+  background: rgba(255, 248, 239, 0.94);
+  border-radius: var(--radius);
+  margin: 2rem;
+  padding: 2rem;
+}
+.card-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+
+/* Let the video continue behind the site's header and footer on the home route. */
+body:has(.home-page) .header,
+body:has(.home-page) .footer {
+  background: rgba(255, 248, 239, .82);
+  backdrop-filter: blur(8px);
+}
