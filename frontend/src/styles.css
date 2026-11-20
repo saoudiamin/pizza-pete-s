@@ -1,0 +1,184 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  background-color: #fafaf9;
+  color: #292524;
+  line-height: 1.5;
+}
+
+/* Header */
+.pizza-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background-color: #f59e0b;
+  border-bottom: 1px solid #78716c;
+  padding: 0.75rem 1.5rem;
+}
+
+.pizza-brand {
+  background-color: rgba(253, 230, 138, 0.85);
+  color: #292524;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+}
+
+.pizza-header-tag {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #292524;
+}
+
+/* Main container */
+.order-container {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.order-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.order-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #1c1917;
+}
+
+.status-badge {
+  display: inline-block;
+  background-color: #22c55e;
+  color: #f0fdf4;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+}
+
+/* Search bar */
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 1.5rem;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 220px;
+  background-color: #fef3c7;
+  color: #292524;
+  border: 1px solid #d6d3d1;
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  transition: all 0.25s ease;
+}
+
+.search-input::placeholder {
+  color: #78716c;
+}
+
+.search-input:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+}
+
+.btn-amber {
+  background-color: #fbbf24;
+  color: #1c1917;
+  border: none;
+  border-radius: 999px;
+  padding: 0.6rem 1.25rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-amber:hover:not(:disabled) {
+  background-color: #f59e0b;
+}
+
+.btn-amber:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-amber:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Order details panel */
+.order-panel {
+  background-color: #e7e5e4;
+  padding: 1.25rem 1.5rem;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.order-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #d6d3d1;
+}
+
+.order-row:last-child {
+  border-bottom: none;
+}
+
+.order-label {
+  font-weight: 600;
+  color: #44403c;
+  font-size: 0.9rem;
+}
+
+.order-value {
+  font-weight: 700;
+  color: #1c1917;
+  font-size: 0.9rem;
+}
+
+.order-error {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  background-color: #fee2e2;
+  color: #991b1b;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.order-muted {
+  color: #78716c;
+  font-size: 0.9rem;
+}
