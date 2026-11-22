@@ -25,10 +25,8 @@ public class JwtService {
     }
 
     public String generateToken(UserDetails user) {
-        String role = user.getAuthorities().iterator().next().getAuthority();
         return Jwts.builder()
             .subject(user.getUsername())
-            .claim("role", role)
             .issuedAt(new Date())
             .expiration(new Date(System.currentTimeMillis() + expirationMs))
             .signWith(key())

@@ -8,9 +8,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
-    private final UserRepository repo;
+    private final UtilisateurRepository repo;
 
-    public CustomUserDetailsService(UserRepository repo) {
+    public CustomUserDetailsService(UtilisateurRepository repo) {
         this.repo = repo;
     }
 

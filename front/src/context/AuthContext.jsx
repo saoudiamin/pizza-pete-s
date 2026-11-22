@@ -8,7 +8,11 @@ export function AuthProvider({ children }) {
 
   const value = {
     user,
-    login: async (identifier, password) => setUser(await auth.login(identifier, password)),
+    login: async (email, password) => {
+      const u = await auth.login(email, password);
+      setUser(u);
+      return u; // la page de connexion s'en sert pour rediriger selon le rôle
+    },
     register: async (form) => setUser(await auth.register(form)),
     logout: () => {
       auth.logout();

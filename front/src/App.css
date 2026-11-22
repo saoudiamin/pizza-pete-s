@@ -48,10 +48,5 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; }
 .btn-lg { padding: .8rem 1.5rem; font-size: 1.05rem; }
 .btn-block { width: 100%; margin-top: 1rem; }
 .btn:disabled { opacity: .6; cursor: not-allowed; }
-.link-btn {
-  background: none; border: none; padding: 0; cursor: pointer;
-  font: inherit; color: var(--red); text-decoration: underline;
-}
-.link-btn:disabled { color: var(--muted); cursor: not-allowed; text-decoration: none; }
 
 .footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: .9rem; }

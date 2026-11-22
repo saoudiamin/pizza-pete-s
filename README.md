@@ -1,31 +1,31 @@
-# Pizza Pete's
+﻿# Pizza Pete's
 
-pizza-pete/
-├── front/   React (Vite) — sources (pour modifier le front)
-└── back/    Spring Boot — contient déjà le front compilé dans src/main/resources/static
+React (front) + Spring Boot (back) + PostgreSQL.
 
-## Lancer (Spring Boot uniquement, sans Node)
-```powershell
-cd back
-$env:DB_PASSWORD="ton_mdp"
+## Prérequis
+- Java 17+, Maven, Node.js, PostgreSQL
+- Une base PostgreSQL nommée `pizzapetes` (utilisateur `postgres`)
+
+## 1. Compiler le front (une seule fois, ou après chaque changement)
+cd front
+"VITE_API_URL=/api" | Out-File -Encoding ascii .env.production
+npm install
+npm run build
+Remove-Item ..\back\src\main\resources\static\* -Recurse -Force
+Copy-Item dist\* ..\back\src\main\resources\static\ -Recurse
+Remove-Item .env.production, dist -Recurse -Force
+
+## 2. Lancer le back
+cd ..\back
+$env:DB_PASSWORD="<mot de passe postgres>"
+$env:ADMIN_PASSWORD="<mot de passe du compte admin>"
 $env:JWT_SECRET=[Convert]::ToBase64String((1..32 | % {Get-Random -Max 256}))
 mvn spring-boot:run
-```
-Puis ouvrir http://localhost:8080
-Base PostgreSQL attendue : `pizzapetes` (psql -U postgres -c "CREATE DATABASE pizzapetes;")
-Compte admin de test : admin@pizzapetes.tn / Admin123!
 
-## Modifier le front (nécessite Node)
-```powershell
-cd front
-copy .env.example .env
-npm install
-npm run dev          # http://localhost:5173
-```
-Pour mettre à jour le back après modification :
-```powershell
-echo "VITE_API_URL=/api" > .env.production
-npm run build
-Copy-Item -Recurse -Force dist\* ..\back\src\main\resources\static\
-del .env.production
-```
+Application : http://localhost:8080
+Compte admin : admin@pizzapetes.tn (mot de passe = ADMIN_PASSWORD)
+
+## Notes
+- Les images des pizzas sont dans front/public/images (nom = pizza, ex. margherita.jpg).
+- Les tables et le catalogue (7 pizzas) sont créés automatiquement au premier démarrage.
+- /api/auth/register reste à faire (US Créer un compte).

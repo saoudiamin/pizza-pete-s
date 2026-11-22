@@ -10,8 +10,6 @@
   border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
 }
 .auth-card input:focus { outline: 3px solid rgba(200, 50, 30, .2); border-color: var(--red); }
-.auth-card input[aria-invalid="true"] { border-color: var(--red); }
-.pwd { display: flex; align-items: center; gap: .6rem; }
 .muted { color: var(--muted); }
 .center { text-align: center; margin-top: 1.25rem; }
 .error { color: var(--red-dark); font-size: .88rem; margin: .35rem 0 0; }

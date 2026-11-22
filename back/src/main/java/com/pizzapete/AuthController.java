@@ -30,10 +30,11 @@ public class AuthController {
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest req) {
         try {
             Authentication auth = authManager.authenticate(
-                new UsernamePasswordAuthenticationToken(req.identifier().trim().toLowerCase(), req.password()));
-            User user = (User) auth.getPrincipal();
+                new UsernamePasswordAuthenticationToken(req.email().trim(), req.password()));
+            Utilisateur user = (Utilisateur) auth.getPrincipal();
             return ResponseEntity.ok(new LoginResponse(
-                jwtService.generateToken(user), user.getRole().name(), user.getEmail()));
+                jwtService.generateToken(user), user.getRole().name(), user.getEmail(),
+                user.getPrenom(), user.getNom(), user.getTelephone()));
         } catch (AuthenticationException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "Email ou mot de passe incorrect"));

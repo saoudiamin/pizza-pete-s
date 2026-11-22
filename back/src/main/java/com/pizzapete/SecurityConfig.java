@@ -1,6 +1,7 @@
 package com.pizzapete;
 
-import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,7 +20,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.List;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Configuration
 @EnableWebSecurity
@@ -41,14 +42,11 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
-                // Front React compilé (dossier static)
-                .requestMatchers("/", "/index.html", "/assets/**", "/login", "/register", "/videos/**").permitAll()
-                // API publique
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/pizzas/**").permitAll()
-                // API réservée à l'administrateur
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .anyRequest().authenticated())
+                .requestMatchers("/api/auth/**").permitAll()                    // connexion
+                .requestMatchers(HttpMethod.GET, "/api/pizzas/**").permitAll()  // menu public
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")              // réservé à l'admin
+                .requestMatchers("/api/**").authenticated()                     // le reste de l'API : connecté
+                .anyRequest().permitAll())                                      // front : pages, assets, vidéos, images
             .exceptionHandling(e -> e.authenticationEntryPoint(
                 (req, res, ex) -> res.sendError(HttpServletResponse.SC_UNAUTHORIZED)))
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

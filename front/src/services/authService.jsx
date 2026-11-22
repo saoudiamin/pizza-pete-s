@@ -1,14 +1,10 @@
-// Couche d'appel à l'API Spring Boot + vérifications côté client.
+// Connexion, inscription et session. Les appels HTTP passent par api.jsx.
 // Le backend reste maître de la validation : ces contrôles évitent seulement
 // des appels inutiles et donnent un retour immédiat à l'utilisateur.
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
-const SESSION_KEY = "pp_session";
-const TOKEN_KEY = "pp_token";
+import { request, getToken, TOKEN_KEY, SESSION_KEY } from "./api.jsx";
 
-/* ------------------------------------------------------------------ */
-/* Vérifications                                                       */
-/* ------------------------------------------------------------------ */
+/* Vérifications */
 
 // Numéro tunisien : 8 chiffres, avec ou sans +216 / 00216 → "+216XXXXXXXX"
 export function normalizePhone(raw) {
@@ -32,99 +28,41 @@ export function validateRegister(f) {
   return e;
 }
 
-export function validateLogin({ identifier, password }) {
-  if (!identifier.trim() || !password) return "Veuillez remplir tous les champs.";
-  if (!isEmail(identifier) && !normalizePhone(identifier))
-    return "Saisissez un email ou un numéro de téléphone valide.";
-  return null;
-}
-
-/* ------------------------------------------------------------------ */
-/* Client HTTP                                                         */
-/* ------------------------------------------------------------------ */
-
-export class ApiError extends Error {
-  constructor(message, status = 0, fieldErrors = null) {
-    super(message);
-    this.status = status;
-    this.fieldErrors = fieldErrors; // ex. { email: "Email déjà utilisé" }
-  }
-}
-
-const DEFAULT_MESSAGES = {
-  400: "Données invalides.",
-  401: "Identifiants incorrects.",
-  403: "Accès refusé.",
-  409: "Ce compte existe déjà.",
-  429: "Trop de tentatives. Réessayez dans quelques minutes.",
-};
-
-async function request(path, body) {
-  const headers = { "Content-Type": "application/json" };
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  let res;
-  try {
-    res = await fetch(`${API_URL}${path}`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body),
-    });
-  } catch {
-    throw new ApiError("Impossible de joindre le serveur. Vérifiez votre connexion.");
-  }
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const message =
-      data.message ||
-      DEFAULT_MESSAGES[res.status] ||
-      (res.status >= 500 ? "Erreur du serveur. Réessayez plus tard." : "Une erreur est survenue.");
-    throw new ApiError(message, res.status, data.errors || null);
-  }
-  return data;
-}
-
-/* ------------------------------------------------------------------ */
-/* Appels API                                                          */
-/* ------------------------------------------------------------------ */
+/* Appels API */
 
 /**
- * POST /auth/register — création du compte.
+ * POST /auth/login
+ * Corps : { email, password }
+ * Réponse 200 : { token, role, email, prenom, nom, telephone }
+ * Erreur : 401 { message } (identifiants incorrects)
+ */
+export async function login(email, password) {
+  const data = await request("/auth/login", {
+    method: "POST",
+    body: { email: email.trim().toLowerCase(), password },
+  });
+  return saveSession(data);
+}
+
+/**
+ * POST /auth/register (route à créer côté Spring Boot : US création de compte)
  * Corps : { prenom, nom, telephone, email, password }
- * Réponse 200 : { token, role, email, prenom, nom, telephone } (l'utilisateur est connecté)
- * Erreurs : 400 { message, errors? } · 409 { message } (email/téléphone déjà utilisé)
  */
 export async function register(form) {
   const data = await request("/auth/register", {
-    prenom: form.prenom.trim(),
-    nom: form.nom.trim(),
-    telephone: normalizePhone(form.telephone),
-    email: form.email.trim().toLowerCase(),
-    password: form.password,
+    method: "POST",
+    body: {
+      prenom: form.prenom.trim(),
+      nom: form.nom.trim(),
+      telephone: normalizePhone(form.telephone),
+      email: form.email.trim().toLowerCase(),
+      password: form.password,
+    },
   });
   return saveSession(data);
 }
 
-/**
- * POST /auth/login — connexion par email OU téléphone.
- * Corps : { identifier, password }
- * Réponse 200 : { token, role, email, prenom, nom, telephone }
- * Erreurs : 401 { message } (identifiants incorrects) · 429
- */
-export async function login(identifier, password) {
-  const id = identifier.trim();
-  const data = await request("/auth/login", {
-    identifier: isEmail(id) ? id.toLowerCase() : normalizePhone(id),
-    password,
-  });
-  return saveSession(data);
-}
-
-/* ------------------------------------------------------------------ */
-/* Session                                                             */
-/* ------------------------------------------------------------------ */
+/* Session */
 
 function saveSession(data) {
   const user = {
@@ -138,8 +76,6 @@ function saveSession(data) {
   localStorage.setItem(SESSION_KEY, JSON.stringify(user));
   return user;
 }
-
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
 
 export function getSession() {
   try {

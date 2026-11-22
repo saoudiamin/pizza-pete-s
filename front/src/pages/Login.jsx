@@ -30,8 +30,9 @@ function Login() {
     if (Object.keys(newError).length === 0) {
       setLoading(true);
       try {
-        await login(email, password);
-        navigate("/", { replace: true });
+        const user = await login(email, password);
+        // Redirection selon le rôle : l'admin vers son espace, le client vers l'accueil
+        navigate(user.role === "ADMIN" ? "/admin" : "/", { replace: true });
       } catch (err) {
         setServerError(err.message);
       } finally {
