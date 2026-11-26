@@ -25,38 +25,45 @@ Application de commande de pizzas construite avec un frontend React, une API Spr
 ├── back/
 │   ├── pom.xml
 │   └── src/main/
-│       ├── java/com/pizzapete/               # Classes au package racine
-│       │   ├── AuthController.java
-│       │   ├── Commande.java
-│       │   ├── CustomUserDetailsService.java
-│       │   ├── DataSeeder.java
-│       │   ├── Favori.java
-│       │   ├── FrontController.java
-│       │   ├── Garniture.java
-│       │   ├── GarnitureRepository.java
-│       │   ├── JwtAuthFilter.java
-│       │   ├── JwtService.java
-│       │   ├── LigneCommande.java
-│       │   ├── LigneCommandeGarniture.java
-│       │   ├── LoginRequest.java
-│       │   ├── LoginResponse.java
-│       │   ├── MethodeCommande.java
-│       │   ├── Pate.java
-│       │   ├── PateRepository.java
-│       │   ├── Pizza.java
-│       │   ├── PizzaController.java
-│       │   ├── PizzaDto.java
-│       │   ├── PizzaGarniture.java
-│       │   ├── PizzaGarnitureId.java
+│       ├── java/com/pizzapete/
 │       │   ├── PizzaPeteApplication.java
-│       │   ├── PizzaRepository.java
-│       │   ├── Role.java
-│       │   ├── SecurityConfig.java
-│       │   ├── StatutCommande.java
-│       │   ├── Taille.java
-│       │   ├── TailleRepository.java
-│       │   ├── Utilisateur.java
-│       │   └── UtilisateurRepository.java
+│       │   ├── config/
+│       │   │   └── DataSeeder.java
+│       │   ├── controllers/
+│       │   │   ├── AuthController.java
+│       │   │   ├── FrontController.java
+│       │   │   └── PizzaController.java
+│       │   ├── dto/
+│       │   │   ├── LoginRequest.java
+│       │   │   ├── LoginResponse.java
+│       │   │   └── PizzaDto.java
+│       │   ├── entities/
+│       │   │   ├── Commande.java
+│       │   │   ├── Favori.java
+│       │   │   ├── Garniture.java
+│       │   │   ├── LigneCommande.java
+│       │   │   ├── LigneCommandeGarniture.java
+│       │   │   ├── MethodeCommande.java
+│       │   │   ├── Pate.java
+│       │   │   ├── Pizza.java
+│       │   │   ├── PizzaGarniture.java
+│       │   │   ├── PizzaGarnitureId.java
+│       │   │   ├── Role.java
+│       │   │   ├── StatutCommande.java
+│       │   │   ├── Taille.java
+│       │   │   └── Utilisateur.java
+│       │   ├── repositories/
+│       │   │   ├── GarnitureRepository.java
+│       │   │   ├── PateRepository.java
+│       │   │   ├── PizzaRepository.java
+│       │   │   ├── TailleRepository.java
+│       │   │   └── UtilisateurRepository.java
+│       │   ├── security/
+│       │   │   ├── JwtAuthFilter.java
+│       │   │   └── SecurityConfig.java
+│       │   └── services/
+│       │       ├── CustomUserDetailsService.java
+│       │       └── JwtService.java
 │       └── resources/
 │           ├── application.properties
 │           └── static/
@@ -119,38 +126,36 @@ Application de commande de pizzas construite avec un frontend React, une API Spr
 └── README.md
 ```
 
-Les 31 classes Java de cette branche sont toutes déclarées dans le package racine `com.pizzapete`. Les responsabilités ci-dessous décrivent leur rôle ; elles ne correspondent pas à des sous-packages actuellement présents.
+### Rôle des packages backend
 
-| Rôle | Classes |
-| --- | --- |
-| Contrôleurs (`controllers`) | `AuthController`, `PizzaController`, `FrontController` (sert l'application React) |
-| Entités JPA (`entities`) | `Commande`, `Favori`, `Garniture`, `LigneCommande`, `LigneCommandeGarniture`, `MethodeCommande`, `Pate`, `Pizza`, `PizzaGarniture`, `PizzaGarnitureId`, `Role`, `StatutCommande`, `Taille`, `Utilisateur` |
-| Accès aux données (`repositories`) | `GarnitureRepository`, `PateRepository`, `PizzaRepository`, `TailleRepository`, `UtilisateurRepository` |
-| Services (`services`) | `CustomUserDetailsService`, `JwtService` |
-| Sécurité (`security`) | `JwtAuthFilter`, `SecurityConfig` |
-| Objets de transfert (`dto`) | `LoginRequest`, `LoginResponse`, `PizzaDto` |
-| Initialisation (`config`) | `DataSeeder` |
+- `controllers` : endpoints REST d'authentification et de catalogue, ainsi que le contrôleur qui sert l'application React.
+- `entities` : entités JPA et modèle de données du catalogue, des utilisateurs, des commandes et des favoris.
+- `repositories` : interfaces Spring Data JPA pour l'accès aux données.
+- `services` : création et validation des jetons JWT, ainsi que le chargement des utilisateurs pour Spring Security.
+- `security` : configuration Spring Security et filtre d'authentification JWT.
+- `dto` : objets de transfert pour les requêtes et réponses de connexion et les données de pizza.
+- `config` : initialisation des données de départ et du compte administrateur (`DataSeeder`).
 
-Le point d'entrée Spring Boot est `PizzaPeteApplication`. Il n'y a pas de package `exceptions` dans cette branche.
+Le package principal `com.pizzapete` contient `PizzaPeteApplication`, point d'entrée Spring Boot. Il n'existe pas de package `exceptions` dans le projet.
 
 ## Prérequis
 
 - Java 17 ou version ultérieure et Maven.
 - Node.js et npm.
-- PostgreSQL, avec une base `pizzapetes` et l'utilisateur `postgres` (valeurs configurées dans `application.properties`).
+- PostgreSQL, avec une base `pizzapetes` et l'utilisateur `postgres` (configuration actuelle de `application.properties`).
 
 ## Installation et exécution
 
 ### Développement du frontend
 
-Dans PowerShell, depuis `front` :
+Dans un terminal PowerShell, depuis `front` :
 
 ```powershell
 npm install
 npm run dev
 ```
 
-Vite est disponible sur `http://localhost:5173` et utilise `http://localhost:8080/api` comme URL API par défaut.
+Vite utilise `http://localhost:8080/api` comme URL API par défaut. Le backend autorise l'origine de développement `http://localhost:5173`.
 
 ### Construire le frontend et le servir avec Spring Boot
 
@@ -188,7 +193,7 @@ L'application est disponible sur `http://localhost:8080`. La base configurée es
 | Secret JWT | `JWT_SECRET` | Clé Base64 de signature des jetons |
 | Durée du JWT | `86400000` ms | Durée configurée (24 heures) |
 | Mot de passe administrateur | `ADMIN_PASSWORD` | Mot de passe du compte initial |
-| Origine CORS | `http://localhost:5173` | Origine autorisée pour le serveur Vite |
+| Origine CORS | `http://localhost:5173` | Origine autorisée pour Vite |
 
 `spring.jpa.hibernate.ddl-auto` est configuré sur `update`.
 
