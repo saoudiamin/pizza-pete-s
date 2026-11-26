@@ -1,0 +1,143 @@
+
+.formCard {
+  padding: 32px;
+
+  border: 1px solid #e3d6cc;
+  border-radius: 30px;
+
+  background: rgba(255, 250, 246, 0.82);
+  backdrop-filter: blur(12px);
+}
+
+.formTitle {
+  margin: 0;
+
+  font-family: "Bebas Neue", "Oswald", sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+
+  color: #241d1b;
+}
+
+.formDescription {
+  margin: 12px 0 32px;
+
+  color: #76675f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 20px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.formGroup label {
+  color: #76675f;
+
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 3px;
+}
+
+.formGroup input {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 17px 20px;
+
+  border: 1px solid #e1d5cb;
+  border-radius: 20px;
+
+  background: #faf5f0;
+  color: #241d1b;
+
+  font-family: "DM Sans", sans-serif;
+  font-size: 15px;
+
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.formGroup input:focus {
+  border-color: #981525;
+  box-shadow: 0 0 0 3px rgba(152, 21, 37, 0.08);
+}
+
+.formGroup input::placeholder {
+  color: #a3978f;
+}
+
+.formGroup input:disabled {
+  background: #f5eee8;
+  color: #8b817a;
+  cursor: not-allowed;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.formActions {
+  margin-top: 28px;
+}
+
+.saveButton {
+  width: 100%;
+  padding: 20px;
+
+  border: none;
+  border-radius: 50px;
+
+  background: #981525;
+  color: white;
+
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.saveButton:hover {
+  background: #7e101e;
+  transform: translateY(-1px);
+}
+
+.saveButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 600px) {
+  .formCard {
+    padding: 22px;
+  }
+
+  .formTitle {
+    font-size: 26px;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .fullWidth {
+    grid-column: auto;
+  }
+
+  .formGroup input {
+    padding: 15px;
+  }
+}

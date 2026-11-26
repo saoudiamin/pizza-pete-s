@@ -1,0 +1,139 @@
+
+.summaryCard {
+  padding: 30px;
+  border: 1px solid #e3d6cc;
+  border-radius: 30px;
+
+  background: rgba(255, 250, 246, 0.78);
+  backdrop-filter: blur(12px);
+
+  min-height: 350px;
+}
+
+.userIdentity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background: #981525;
+  color: white;
+
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.userDetails {
+  min-width: 0;
+}
+
+.userName {
+  margin: 0 0 8px;
+
+  font-family: "Bebas Neue", "Oswald", sans-serif;
+  font-size: 30px;
+  line-height: 1.1;
+
+  color: #241d1b;
+}
+
+.userEmail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin: 0;
+  color: #76675f;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.separator {
+  height: 1px;
+  margin: 26px 0;
+
+  background: #e4d8ce;
+}
+
+.accountInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.infoRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+
+  color: #76675f;
+  font-size: 15px;
+}
+
+.infoRow strong {
+  color: #241d1b;
+  font-weight: 500;
+  text-align: right;
+}
+
+.accountRole {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logoutButton {
+  width: 100%;
+  margin-top: 28px;
+  padding: 16px;
+
+  border: 1px solid #e1d4ca;
+  border-radius: 50px;
+
+  background: transparent;
+  color: #241d1b;
+
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.logoutButton:hover {
+  background: #981525;
+  border-color: #981525;
+  color: white;
+}
+
+@media (max-width: 600px) {
+  .summaryCard {
+    padding: 22px;
+  }
+
+  .avatar {
+    width: 65px;
+    height: 65px;
+  }
+
+  .userName {
+    font-size: 25px;
+  }
+
+  .infoRow {
+    font-size: 13px;
+  }
+}

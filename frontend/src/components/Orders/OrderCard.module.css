@@ -1,0 +1,162 @@
+
+.orderCard {
+  padding: 30px;
+  margin-bottom: 20px;
+
+  background: rgba(255, 250, 246, 0.82);
+  border: 1px solid #e4d8ce;
+  border-radius: 30px;
+
+  transition: border-color 0.2s ease;
+}
+
+.orderCard:hover {
+  border-color: #c7a58b;
+}
+
+.orderHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.orderReference {
+  margin: 0 0 12px;
+
+  color: #76675f;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.orderDate {
+  margin: 0;
+  color: #76675f;
+  font-size: 15px;
+}
+
+.orderStatus {
+  padding: 9px 15px;
+
+  border: 1px solid #c9a17e;
+  border-radius: 30px;
+
+  color: #92501e;
+  background: #f3e5d8;
+
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.orderItems {
+  margin-top: 30px;
+}
+
+.orderItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+
+  padding-bottom: 20px;
+}
+
+.itemDescription p {
+  margin: 0 0 8px;
+  color: #241d1b;
+  font-size: 15px;
+}
+
+.itemDescription span {
+  color: #76675f;
+  font-size: 13px;
+}
+
+.itemPrice {
+  color: #92501e;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.orderFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+
+  padding-top: 20px;
+  border-top: 1px solid #e4d8ce;
+}
+
+.orderTotal {
+  color: #92501e;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 30px;
+}
+
+.orderActions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.reorderButton {
+  border: none;
+  background: transparent;
+
+  color: #76675f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+
+  cursor: pointer;
+}
+
+.reorderButton:hover {
+  color: #981525;
+}
+
+.detailsButton {
+  padding: 13px 25px;
+
+  border: 1px solid #e1d5cb;
+  border-radius: 30px;
+
+  background: transparent;
+  color: #241d1b;
+
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.detailsButton:hover {
+  background: #981525;
+  border-color: #981525;
+  color: white;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .orderCard {
+    padding: 20px;
+  }
+
+  .orderHeader {
+    flex-direction: column;
+  }
+
+  .orderFooter {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .orderActions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

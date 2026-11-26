@@ -1,0 +1,83 @@
+
+.profileCard {
+  position: sticky;
+  top: 110px;
+
+  padding: 30px;
+  height: fit-content;
+
+  background: rgba(255, 250, 246, 0.82);
+  border: 1px solid #e4d8ce;
+  border-radius: 30px;
+}
+
+.profileCard h2 {
+  margin: 0 0 25px;
+
+  font-family: "Bebas Neue", "Oswald", sans-serif;
+  font-size: 28px;
+  color: #241d1b;
+}
+
+.profileInfo {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  margin-bottom: 25px;
+}
+
+.avatar {
+  width: 55px;
+  height: 55px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background: #981525;
+  color: white;
+
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 23px;
+}
+
+.profileName {
+  margin: 0 0 5px;
+  color: #241d1b;
+  font-size: 15px;
+}
+
+.profileEmail {
+  margin: 0;
+  color: #76675f;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.profileButton {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 18px 15px;
+
+  border-radius: 40px;
+  background: #981525;
+  color: white;
+
+  text-align: center;
+  text-decoration: none;
+
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+
+  transition: 0.2s ease;
+}
+
+.profileButton:hover {
+  background: #7e101e;
+}

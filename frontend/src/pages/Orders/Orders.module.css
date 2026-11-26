@@ -1,0 +1,155 @@
+
+.ordersPage {
+  min-height: 100vh;
+  padding: 60px 30px 80px;
+
+  background:
+    radial-gradient(
+      circle at 10% 35%,
+      rgba(198, 93, 58, 0.10),
+      transparent 25%
+    ),
+    radial-gradient(
+      circle at 90% 70%,
+      rgba(230, 190, 130, 0.18),
+      transparent 30%
+    ),
+    linear-gradient(
+      135deg,
+      #f8eee5,
+      #f4e4d3,
+      #fbf3eb
+    );
+
+  color: #241d1b;
+}
+
+.ordersContainer {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.ordersHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 30px;
+
+  margin-bottom: 50px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 15px;
+
+  color: #92501e;
+  font-size: 12px;
+  letter-spacing: 5px;
+}
+
+.ordersHeader h1 {
+  margin: 0;
+
+  font-family: "Bebas Neue", "Oswald", sans-serif;
+  font-size: clamp(50px, 7vw, 85px);
+  line-height: 1;
+
+  color: #241d1b;
+}
+
+.ordersHeader p {
+  max-width: 700px;
+  margin: 18px 0 0;
+
+  color: #76675f;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.favoriteButton {
+  flex-shrink: 0;
+  padding: 20px 30px;
+
+  border: none;
+  border-radius: 50px;
+
+  background: #981525;
+  color: white;
+
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.favoriteButton:hover {
+  background: #7e101e;
+  transform: translateY(-2px);
+}
+
+.ordersLayout {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.ordersList {
+  min-width: 0;
+}
+
+.emptyOrders {
+  padding: 50px 25px;
+
+  background: rgba(255, 250, 246, 0.82);
+  border: 1px solid #e4d8ce;
+  border-radius: 30px;
+
+  text-align: center;
+}
+
+.emptyOrders h2 {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 30px;
+}
+
+.emptyOrders p {
+  color: #76675f;
+}
+
+/* Tablette */
+@media (max-width: 1024px) {
+  .ordersLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .ordersHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .favoriteButton {
+    align-self: flex-start;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .ordersPage {
+    padding: 35px 16px 50px;
+  }
+
+  .ordersHeader h1 {
+    font-size: 48px;
+  }
+
+  .ordersHeader p {
+    font-size: 14px;
+  }
+
+  .favoriteButton {
+    width: 100%;
+  }
+}
