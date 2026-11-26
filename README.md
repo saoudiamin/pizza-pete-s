@@ -1,24 +1,38 @@
-﻿# Pizza Pete's
+# Pizza Pete's
 
-Application de commande de pizzas construite avec un frontend React, une API Spring Boot et une base de données PostgreSQL.
+Application web de commande de pizzas composée d'une interface React, d'une API REST Spring Boot et d'une base de données PostgreSQL. Le frontend permet actuellement de consulter le menu, de se connecter et de créer un compte.
 
-## Fonctionnalités présentes
+## Fonctionnalités et avancement
 
-- Affichage des pizzas disponibles depuis l'API.
-- Connexion client ou administrateur avec authentification JWT.
-- Pages React d'accueil, de connexion et d'inscription.
-- Initialisation du compte administrateur et du catalogue au démarrage lorsque les données correspondantes ne sont pas déjà présentes.
+### Présentes dans le code
 
-> La page `/register` existe dans le frontend, mais l'endpoint backend `/api/auth/register` reste à implémenter.
+- Affichage des pizzas disponibles, chargées depuis l'API et la base PostgreSQL.
+- Connexion client ou administrateur avec émission d'un jeton JWT.
+- Endpoint backend d'inscription client avec validation des champs, vérification de l'e-mail et du téléphone, et mot de passe encodé avec BCrypt.
+- Pages frontend d'accueil, de connexion et d'inscription.
+- Création au démarrage du compte administrateur initial et des données de catalogue manquantes (tailles, pâtes, garnitures et pizzas).
+- Le backend peut servir les fichiers frontend présents dans `back/src/main/resources/static`.
+
+### À terminer ou à valider
+
+- Le formulaire React d'inscription et l'endpoint backend sont présents, mais le parcours complet d'inscription, notamment la création de session côté frontend après la réponse, reste à valider et finaliser.
+- Les entités JPA de commande, panier et favoris sont présentes, mais aucun endpoint REST correspondant n'est actuellement déclaré.
+- La personnalisation par taille, pâte et garnitures est représentée en partie dans les données, mais aucun parcours utilisateur/API de personnalisation n'est implémenté.
+- La gestion de profil et l'administration du catalogue ne disposent pas encore de routes dédiées dans les contrôleurs présents.
 
 ## Technologies
 
-- **Backend :** Java 17, Spring Boot 3.5.16, Spring Web, Spring Security, Spring Data JPA, Jakarta Validation, Maven.
-- **Authentification :** JJWT 0.13.0.
-- **Base de données :** PostgreSQL.
-- **Frontend :** React 18, React DOM, React Router 6, Vite 5.
+| Partie | Technologies vérifiées dans le dépôt |
+| --- | --- |
+| Frontend | React 18.3, React Router 6.28, Vite 5.4, JavaScript |
+| Backend | Java 17 (version configurée dans Maven), Spring Boot 3.5.16, Spring Web, Spring Security, Spring Data JPA, Jakarta Validation, Maven |
+| Données | PostgreSQL, Hibernate/JPA |
+| Authentification | Spring Security, JWT avec JJWT 0.13, BCrypt |
+| Communication | API REST JSON, HTTP, CORS pour le serveur Vite local |
 
-## Architecture du projet
+> Le `pom.xml` configure Java 17. Un JDK plus récent peut exécuter le projet, mais la version source ciblée par Maven est 17.
+
+## Architecture
 
 ```text
 .
@@ -27,181 +41,114 @@ Application de commande de pizzas construite avec un frontend React, une API Spr
 │   └── src/main/
 │       ├── java/com/pizzapete/
 │       │   ├── PizzaPeteApplication.java
-│       │   ├── config/
-│       │   │   └── DataSeeder.java
+│       │   ├── config/DataSeeder.java
 │       │   ├── controllers/
 │       │   │   ├── AuthController.java
 │       │   │   ├── FrontController.java
 │       │   │   └── PizzaController.java
-│       │   ├── dto/
-│       │   │   ├── LoginRequest.java
-│       │   │   ├── LoginResponse.java
-│       │   │   └── PizzaDto.java
-│       │   ├── entities/
-│       │   │   ├── Commande.java
-│       │   │   ├── Favori.java
-│       │   │   ├── Garniture.java
-│       │   │   ├── LigneCommande.java
-│       │   │   ├── LigneCommandeGarniture.java
-│       │   │   ├── MethodeCommande.java
-│       │   │   ├── Pate.java
-│       │   │   ├── Pizza.java
-│       │   │   ├── PizzaGarniture.java
-│       │   │   ├── PizzaGarnitureId.java
-│       │   │   ├── Role.java
-│       │   │   ├── StatutCommande.java
-│       │   │   ├── Taille.java
-│       │   │   └── Utilisateur.java
-│       │   ├── repositories/
-│       │   │   ├── GarnitureRepository.java
-│       │   │   ├── PateRepository.java
-│       │   │   ├── PizzaRepository.java
-│       │   │   ├── TailleRepository.java
-│       │   │   └── UtilisateurRepository.java
-│       │   ├── security/
-│       │   │   ├── JwtAuthFilter.java
-│       │   │   └── SecurityConfig.java
-│       │   └── services/
-│       │       ├── CustomUserDetailsService.java
-│       │       └── JwtService.java
-│       └── resources/
-│           ├── application.properties
-│           └── static/
-│               ├── index.html
-│               ├── assets/
-│               │   ├── index-B_v5Uctw.js
-│               │   └── index-nC_8pv_4.css
-│               ├── images/
-│               │   ├── margherita.jpg
-│               │   ├── orientale.jpg
-│               │   ├── pepperoni.jpg
-│               │   ├── quatre-fromages.jpg
-│               │   ├── reine.jpg
-│               │   ├── thon.jpg
-│               │   └── vegetarienne.jpg
-│               └── videos/
-│                   ├── LISEZMOI.txt
-│                   └── pizza.mp4
+│       │   ├── dto/                 # LoginRequest, LoginResponse, RegisterRequest, PizzaDto
+│       │   ├── entities/            # Utilisateur, Pizza, Taille, Pate, Commande, Favori, etc.
+│       │   ├── repositories/        # Repositories JPA du catalogue et des utilisateurs
+│       │   ├── security/            # SecurityConfig et JwtAuthFilter
+│       │   ├── services/            # JwtService et CustomUserDetailsService
+│       │   └── resources/
+│       │       ├── application.properties
+│       │       └── static/          # Frontend compilé actuellement suivi dans le dépôt
 ├── front/
-│   ├── .env.example
-│   ├── .gitignore
-│   ├── index.html
+│   ├── public/images/               # Images des pizzas conservées dans Git
+│   ├── public/videos/
+│   ├── src/
+│   │   ├── components/              # Header et BackgroundVideo
+│   │   ├── context/AuthContext.jsx
+│   │   ├── pages/                   # Home, Login et Register
+│   │   └── services/                # Client API, auth et catalogue
 │   ├── package.json
-│   ├── package-lock.json
-│   ├── vite.config.js
-│   ├── public/
-│   │   ├── images/
-│   │   │   ├── margherita.jpg
-│   │   │   ├── orientale.jpg
-│   │   │   ├── pepperoni.jpg
-│   │   │   ├── quatre-fromages.jpg
-│   │   │   ├── reine.jpg
-│   │   │   ├── thon.jpg
-│   │   │   └── vegetarienne.jpg
-│   │   └── videos/
-│   │       ├── LISEZMOI.txt
-│   │       └── pizza.mp4
-│   └── src/
-│       ├── App.jsx
-│       ├── App.css
-│       ├── main.jsx
-│       ├── components/
-│       │   ├── BackgroundVideo.jsx
-│       │   ├── BackgroundVideo.css
-│       │   ├── Header.jsx
-│       │   └── Header.css
-│       ├── context/
-│       │   └── AuthContext.jsx
-│       ├── pages/
-│       │   ├── Home.jsx
-│       │   ├── Home.css
-│       │   ├── Login.jsx
-│       │   ├── Login.css
-│       │   ├── Register.jsx
-│       │   └── Register.css
-│       └── services/
-│           ├── api.jsx
-│           ├── authService.jsx
-│           └── pizzaService.jsx
+│   └── vite.config.js
 └── README.md
 ```
 
-### Rôle des packages backend
-
-- `controllers` : endpoints REST d'authentification et de catalogue, ainsi que le contrôleur qui sert l'application React.
-- `entities` : entités JPA et modèle de données du catalogue, des utilisateurs, des commandes et des favoris.
-- `repositories` : interfaces Spring Data JPA pour l'accès aux données.
-- `services` : création et validation des jetons JWT, ainsi que le chargement des utilisateurs pour Spring Security.
-- `security` : configuration Spring Security et filtre d'authentification JWT.
-- `dto` : objets de transfert pour les requêtes et réponses de connexion et les données de pizza.
-- `config` : initialisation des données de départ et du compte administrateur (`DataSeeder`).
-
-Le package principal `com.pizzapete` contient `PizzaPeteApplication`, point d'entrée Spring Boot. Il n'existe pas de package `exceptions` dans le projet.
+`FrontController` sert l'interface depuis `static` quand elle est compilée dans le backend. En développement, Vite sert le frontend séparément sur le port 5173.
 
 ## Prérequis
 
-- Java 17 ou version ultérieure et Maven.
-- Node.js et npm.
-- PostgreSQL, avec une base `pizzapetes` et l'utilisateur `postgres` (configuration actuelle de `application.properties`).
+- JDK 17 ou plus récent.
+- Maven installé et disponible dans le `PATH` (le dépôt ne contient pas de Maven Wrapper).
+- Node.js 18 ou plus récent et npm.
+- PostgreSQL démarré localement.
 
-## Installation et exécution
+## Installation et lancement sous Windows PowerShell
 
-### Développement du frontend
+### 1. Préparer PostgreSQL
 
-Dans un terminal PowerShell, depuis `front` :
+Le backend attend une base `pizzapetes` et l'utilisateur `postgres` sur `localhost:5432`. Si la base n'existe pas encore, crée-la depuis PowerShell :
 
 ```powershell
+psql -U postgres -c "CREATE DATABASE pizzapetes;"
+```
+
+La configuration est dans `back/src/main/resources/application.properties`. Elle lit le mot de passe PostgreSQL depuis `DB_PASSWORD`. Les tables sont mises à jour par Hibernate (`spring.jpa.hibernate.ddl-auto=update`).
+
+### 2. Lancer le backend
+
+Dans un premier terminal PowerShell, depuis la racine du dépôt :
+
+```powershell
+cd .\back
+$env:DB_PASSWORD = "votre_mot_de_passe_postgres"
+$env:ADMIN_PASSWORD = "votre_mot_de_passe_admin"
+$jwtBytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($jwtBytes)
+$env:JWT_SECRET = [Convert]::ToBase64String($jwtBytes)
+mvn spring-boot:run
+```
+
+Le backend démarre sur <http://localhost:8080>. `JWT_SECRET` doit être une clé Base64 d'au moins 256 bits. Le compte administrateur créé par défaut utilise l'adresse `admin@pizzapetes.tn`; son mot de passe vient de `ADMIN_PASSWORD`.
+
+### 3. Lancer le frontend
+
+Dans un second terminal PowerShell, depuis la racine du dépôt :
+
+```powershell
+cd .\front
 npm install
 npm run dev
 ```
 
-Vite utilise `http://localhost:8080/api` comme URL API par défaut. Le backend autorise l'origine de développement `http://localhost:5173`.
+Vite affiche l'adresse du frontend, normalement <http://localhost:5173>. L'URL API par défaut est `http://localhost:8080/api`; elle peut être remplacée par `VITE_API_URL` dans l'environnement Vite. Le backend autorise l'origine locale `http://localhost:5173`.
 
-### Construire le frontend et le servir avec Spring Boot
+## Variables d'environnement
 
-Depuis `front`, dans PowerShell :
+| Variable | Usage |
+| --- | --- |
+| `DB_PASSWORD` | Mot de passe du rôle PostgreSQL `postgres` |
+| `JWT_SECRET` | Clé de signature JWT encodée en Base64 (256 bits minimum) |
+| `ADMIN_PASSWORD` | Mot de passe du compte administrateur initial |
+| `VITE_API_URL` | URL de l'API pour le frontend; valeur par défaut `http://localhost:8080/api` |
 
-```powershell
-"VITE_API_URL=/api" | Out-File -Encoding ascii .env.production
-npm install
-npm run build
-Remove-Item ..\back\src\main\resources\static\* -Recurse -Force
-Copy-Item dist\* ..\back\src\main\resources\static\ -Recurse
-Remove-Item .env.production, dist -Recurse -Force
-```
+Ne placez pas de vrais secrets dans Git. `front/.env.example` ne contient qu'une URL de développement et peut servir de modèle.
 
-### Lancer le backend
+## API REST présente
 
-Dans un autre terminal PowerShell, depuis `back` :
+Toutes les routes utilisent des corps/réponses JSON.
 
-```powershell
-$env:DB_PASSWORD="<mot de passe PostgreSQL>"
-$env:ADMIN_PASSWORD="<mot de passe du compte admin>"
-$env:JWT_SECRET=[Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
-mvn spring-boot:run
-```
+| Méthode | Route | Accès | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/login` | Public | Authentifie un utilisateur; corps `{ "email", "password" }`; renvoie un JWT et les informations utilisateur. |
+| `POST` | `/api/auth/register` | Public | Crée un compte client; corps `{ "prenom", "nom", "email", "telephone", "password" }`; renvoie `201` et un JWT. E-mail ou téléphone déjà utilisé : `409`. |
+| `GET` | `/api/pizzas` | Public | Renvoie les pizzas marquées comme disponibles dans le catalogue. |
 
-L'application est disponible sur `http://localhost:8080`. La base configurée est `jdbc:postgresql://localhost:5432/pizzapetes`. Le secret JWT doit être une valeur Base64 d'au moins 256 bits.
+Ce sont les seules routes API exposées par les contrôleurs présents. Les classes d'entités de commandes et de favoris ne signifient pas que des routes de commande, panier ou favoris sont déjà disponibles.
 
-## Configuration
+## Sécurité
 
-| Paramètre | Valeur ou variable | Rôle |
-| --- | --- | --- |
-| URL PostgreSQL | `jdbc:postgresql://localhost:5432/pizzapetes` | Connexion à la base |
-| Utilisateur PostgreSQL | `postgres` | Utilisateur de la base |
-| Mot de passe PostgreSQL | `DB_PASSWORD` | Mot de passe injecté par l'environnement |
-| Secret JWT | `JWT_SECRET` | Clé Base64 de signature des jetons |
-| Durée du JWT | `86400000` ms | Durée configurée (24 heures) |
-| Mot de passe administrateur | `ADMIN_PASSWORD` | Mot de passe du compte initial |
-| Origine CORS | `http://localhost:5173` | Origine autorisée pour Vite |
+- `/api/auth/**` est accessible sans authentification pour la connexion et l'inscription.
+- `GET /api/pizzas/**` est public.
+- `/api/admin/**` exige le rôle `ADMIN` (aucun contrôleur admin n'est actuellement présent).
+- Les autres routes `/api/**` exigent un JWT Bearer valide.
+- Les mots de passe sont encodés avec BCrypt. Les JWT sont signés avec une clé HMAC et expirent après 24 heures.
+- La configuration est sans session HTTP; la protection CSRF est désactivée pour l'API stateless.
+- CORS autorise l'origine définie par `app.cors.origin`, actuellement `http://localhost:5173`.
 
-`spring.jpa.hibernate.ddl-auto` est configuré sur `update`.
+## Auteur et équipe
 
-## Accès et API présente
-
-- Application : <http://localhost:8080>
-- Catalogue : `GET /api/pizzas`
-- Connexion : `POST /api/auth/login`
-- Compte administrateur initial : `admin@pizzapetes.tn` (mot de passe défini par `ADMIN_PASSWORD`).
-- Les images du catalogue sont dans `front/public/images`.
-- Les tailles, pâtes, garnitures, pizzas et le compte administrateur sont initialisés par `DataSeeder` lorsque les données correspondantes sont absentes.
+Projet Pizza Pete's réalisé dans le cadre de l'ISG Bizerte. La répartition d'équipe documentée dans le dépôt mentionne Gueddich Fares, Saoudi Med Amin, Meftehi Yosr, Souibki Mariem et Sanaa Nourane.

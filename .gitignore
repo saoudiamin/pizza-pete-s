@@ -1,5 +1,59 @@
-node_modules
-dist
-target
-.env*
+# Java and Maven build output
+target/
+**/target/
+*.class
+*.jar
+*.war
+
+# Node.js and Vite dependencies/build output
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files: keep safe example templates
+.env
+.env.*
+!.env.example
+!.env.*.example
+!**/.env.example
+!**/.env.*.example
+
+# Local credentials and certificates
+secrets/
+**/secrets/
+*.local.properties
+**/application-local.properties
+**/application-*.local.properties
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Local PostgreSQL data and backups
+pgdata/
+postgres-data/
+*.dump
+*.backup
+
+# Logs and temporary files
 *.log
+*.tmp
+*.temp
+*.swp
+*~
+
+# IDE-local files
+.idea/
+.vscode/
+
+# Windows and macOS system files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Keep front/public/images and other application assets tracked.
