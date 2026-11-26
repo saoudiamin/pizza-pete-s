@@ -1,81 +1,67 @@
 import { useEffect, useState } from "react";
+import MesCommandes from "./pages/MesCommandes";
+import Panier from "./pages/Panier";
+import AdminOrders from "./pages/AdminOrders";
 
 const API_URL = "http://localhost:8080/api/orders";
+const CURRENCY = "DT";
 
-function HeartIcon({ filled }) {
+function BagIcon() {
   return (
     <svg
-      width="20"
-      height="20"
+      width="15"
+      height="15"
       viewBox="0 0 24 24"
-      fill={filled ? "var(--red)" : "none"}
-      stroke={filled ? "var(--red)" : "#666"}
+      fill="none"
+      stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <path d="M16 10a4 4 0 0 1-8 0" />
     </svg>
   );
 }
 
-function OrderCard({ order, onToggleFavorite, onReorder }) {
+function LoginIcon() {
   return (
-    <div className="tracking-card">
-      <div className="tracking-card-header">
-        <h3>Commande #{order.orderCode}</h3>
-        <div className="card-actions">
-          <span className="tracking-badge">{order.status}</span>
-          <button
-            type="button"
-            className="btn-fav"
-            onClick={() => onToggleFavorite(order.orderCode)}
-            title={order.favorite ? "Retirer des favoris" : "Ajouter aux favoris"}
-          >
-            <HeartIcon filled={order.favorite} />
-          </button>
-        </div>
-      </div>
-
-      {order.items &&
-        order.items.map((item) => (
-          <div key={item.id} className="tracking-row">
-            <span className={item.available ? "" : "item-unavailable"}>
-              {item.quantity}x {item.productName}{" "}
-              {!item.available && "(Indisponible)"}
-            </span>
-            <span className="tracking-value">
-              {(item.unitPrice * item.quantity).toFixed(2)} DT
-            </span>
-          </div>
-        ))}
-
-      <div className="card-footer-action">
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => onReorder(order.orderCode)}
-        >
-          Commander
-        </button>
-      </div>
-    </div>
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+      <polyline points="10 17 15 12 10 7" />
+      <line x1="15" y1="12" x2="3" y2="12" />
+    </svg>
   );
 }
 
 export default function App() {
-  const [view, setView] = useState("historique"); // "historique" | "favoris" | "panier"
-  const [orderCode, setOrderCode] = useState("");
+  const [page, setPage] = useState("commandes");
+  const [isConnected, setIsConnected] = useState(false);
+
   const [orders, setOrders] = useState([]);
+  const [adminOrders, setAdminOrders] = useState([]);
   const [cart, setCart] = useState([]);
+  const [cartMessage, setCartMessage] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const [paid, setPaid] = useState(false);
 
   const fetchOrders = async () => {
     try {
       const res = await fetch(API_URL);
-      if (res.ok) setOrders(await res.json());
+      if (res.ok) {
+        const data = await res.json();
+        setOrders(data);
+        setAdminOrders(data);
+      }
     } catch {
       setError("Impossible de contacter le serveur (:8080).");
     }
@@ -86,7 +72,17 @@ export default function App() {
       const res = await fetch(`${API_URL}/cart`);
       if (res.ok) setCart(await res.json());
     } catch {
-      // Serveur indisponible
+      // Silencieux
+    }
+  };
+
+  const fetchAdminByStatus = async (status) => {
+    try {
+      const url = status === "ALL" ? API_URL : `${API_URL}?status=${status}`;
+      const res = await fetch(url);
+      if (res.ok) setAdminOrders(await res.json());
+    } catch {
+      setError("Erreur lors du filtrage des commandes.");
     }
   };
 
@@ -101,11 +97,8 @@ export default function App() {
         method: "PATCH",
       });
       if (!res.ok) return;
-
       const updated = await res.json();
-      setOrders((prev) =>
-        prev.map((o) => (o.orderCode === code ? updated : o))
-      );
+      setOrders((prev) => prev.map((o) => (o.orderCode === code ? updated : o)));
     } catch {
       setError("Erreur lors de la mise à jour des favoris.");
     }
@@ -113,29 +106,40 @@ export default function App() {
 
   const handleReorder = async (code) => {
     setError("");
-    setMessage("");
-    setPaid(false);
-
+    setCartMessage("");
     try {
       const res = await fetch(`${API_URL}/${encodeURIComponent(code)}/reorder`, {
         method: "POST",
       });
       if (!res.ok) throw new Error();
-
       const added = await res.json();
       await fetchCart();
-      setMessage(`${added.length} article(s) de #${code} ajouté(s) au panier.`);
-      setView("panier");
+      setCartMessage(
+        `${added.length} article(s) disponible(s) de #${code} ajouté(s) au panier.`
+      );
+      setPage("panier");
     } catch {
       setError("Erreur lors de l'ajout au panier.");
     }
   };
 
-  const filteredOrders = orders.filter((o) =>
-    o.orderCode.toUpperCase().includes(orderCode.trim().toUpperCase())
-  );
+  const handleRemoveCartItem = async (id) => {
+    try {
+      const res = await fetch(`${API_URL}/cart/${id}`, { method: "DELETE" });
+      if (res.ok) await fetchCart();
+    } catch {
+      setError("Erreur lors de la suppression de l'article.");
+    }
+  };
 
-  const favoriteOrders = orders.filter((o) => o.favorite);
+  const handleClearCart = async () => {
+    try {
+      const res = await fetch(`${API_URL}/cart`, { method: "DELETE" });
+      if (res.ok) setCart([]);
+    } catch {
+      setError("Erreur lors du vidage du panier.");
+    }
+  };
 
   const cartTotal = cart.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
@@ -143,159 +147,122 @@ export default function App() {
   );
 
   return (
-    <div className="app-layout">
-      <header className="header">
-        <a
-          href="#top"
-          className="brand"
-          onClick={(e) => {
-            e.preventDefault();
-            setView("historique");
-          }}
+    <div className="app-shell">
+      <header className="navbar">
+        <button
+          type="button"
+          className="brand-logo"
+          onClick={() => setPage("commandes")}
         >
-          Pizza Pete&apos;s
-        </a>
+          PIZZA PETE&apos;S <span className="brand-dot">.</span>
+        </button>
 
-        <nav className="nav">
+        <nav className="nav-links">
           <button
             type="button"
-            className={`nav-btn ${view === "historique" ? "active" : ""}`}
-            onClick={() => setView("historique")}
+            className={`nav-link ${page === "accueil" ? "active" : ""}`}
+            onClick={() => setPage("accueil")}
           >
-            Suivi commande
+            Accueil
           </button>
-
           <button
             type="button"
-            className={`nav-btn ${view === "favoris" ? "active" : ""}`}
-            onClick={() => setView("favoris")}
+            className={`nav-link ${page === "menu" ? "active" : ""}`}
+            onClick={() => setPage("menu")}
           >
-            Favoris ({favoriteOrders.length})
+            Menu
           </button>
-
           <button
             type="button"
-            className={`nav-btn ${view === "panier" ? "active" : ""}`}
-            onClick={() => {
-              setPaid(false);
-              setView("panier");
-            }}
+            className={`nav-link ${page === "composer" ? "active" : ""}`}
+            onClick={() => setPage("composer")}
           >
-            Panier ({cart.length})
+            Composer
+          </button>
+          <button
+            type="button"
+            className={`nav-link ${page === "commandes" ? "active" : ""}`}
+            onClick={() => setPage("commandes")}
+          >
+            Mes commandes
+          </button>
+          <button
+            type="button"
+            className={`nav-link ${page === "admin" ? "active" : ""}`}
+            onClick={() => setPage("admin")}
+          >
+            Admin
           </button>
         </nav>
 
-        <span className="hello">Espace Client</span>
+        <div className="nav-right">
+          <button
+            type="button"
+            className="cart-pill"
+            onClick={() => setPage("panier")}
+          >
+            <BagIcon />
+            <span>
+              {cartTotal.toFixed(2)} {CURRENCY}
+            </span>
+            <span className="cart-badge">{cart.length}</span>
+          </button>
+
+          <button
+            type="button"
+            className="nav-login-btn"
+            onClick={() => setIsConnected((prev) => !prev)}
+          >
+            <LoginIcon />
+            <span>{isConnected ? "Mon compte" : "Se connecter"}</span>
+          </button>
+        </div>
       </header>
 
-      <main className="tracking-section">
-        {error && <p className="tracking-error">{error}</p>}
+      <main className="main-content">
+        {error && <p className="feedback-error center-error">{error}</p>}
 
-        {view === "historique" && (
-          <>
-            <h1>Suivi & Historique des commandes</h1>
-            <p className="tracking-sub">
-              Consultez vos anciennes commandes et leur statut en temps réel.
-            </p>
-
-            <div className="tracking-form">
-              <input
-                type="text"
-                className="tracking-input"
-                placeholder="Rechercher par code (ex: cmd-001 ou CMD-001)"
-                value={orderCode}
-                onChange={(e) => setOrderCode(e.target.value)}
-              />
-            </div>
-
-            {filteredOrders.length === 0 ? (
-              <p className="tracking-sub">Aucune commande trouvée.</p>
-            ) : (
-              filteredOrders.map((ord) => (
-                <OrderCard
-                  key={ord.id}
-                  order={ord}
-                  onToggleFavorite={handleToggleFavorite}
-                  onReorder={handleReorder}
-                />
-              ))
-            )}
-          </>
+        {page === "commandes" && (
+          <MesCommandes
+            orders={orders}
+            isConnected={isConnected}
+            onToggleFavorite={handleToggleFavorite}
+            onReorder={handleReorder}
+            onConnectClick={() => setIsConnected((prev) => !prev)}
+            currency={CURRENCY}
+          />
         )}
 
-        {view === "favoris" && (
-          <>
-            <h1>Mes commandes favorites</h1>
-            <p className="tracking-sub">
-              Retrouvez vos commandes enregistrées et recommandez en un clic.
-            </p>
+        {page === "panier" && (
+          <Panier
+            cart={cart}
+            message={cartMessage}
+            onBackToOrders={() => setPage("commandes")}
+            onRemoveItem={handleRemoveCartItem}
+            onClearCart={handleClearCart}
+            currency={CURRENCY}
+          />
+        )}
 
-            {favoriteOrders.length === 0 ? (
-              <p className="tracking-sub">
-                Aucune commande favorite pour le moment. Clique sur le cœur dans l&apos;historique pour en ajouter.
+        {page === "admin" && (
+          <AdminOrders
+            orders={adminOrders}
+            onFilterStatus={fetchAdminByStatus}
+            currency={CURRENCY}
+          />
+        )}
+
+        {(page === "accueil" || page === "menu" || page === "composer") && (
+          <section className="page-container">
+            <div className="pp-card empty-card">
+              <h2 className="card-heading">{page.toUpperCase()}</h2>
+              <p className="muted-text">
+                Emplacement prêt pour intégrer la page de l&apos;équipe.
               </p>
-            ) : (
-              favoriteOrders.map((ord) => (
-                <OrderCard
-                  key={ord.id}
-                  order={ord}
-                  onToggleFavorite={handleToggleFavorite}
-                  onReorder={handleReorder}
-                />
-              ))
-            )}
-          </>
-        )}
-
-        {view === "panier" && (
-          <>
-            <h1>Mon Panier</h1>
-            {message && <p className="tracking-success">{message}</p>}
-
-            <div className="tracking-card">
-              {cart.length === 0 ? (
-                <p className="tracking-sub">Votre panier est vide.</p>
-              ) : (
-                <>
-                  {cart.map((item) => (
-                    <div key={item.id} className="tracking-row">
-                      <span>
-                        {item.quantity}x {item.productName}
-                      </span>
-                      <span className="tracking-value">
-                        {(item.unitPrice * item.quantity).toFixed(2)} DT
-                      </span>
-                    </div>
-                  ))}
-
-                  <div className="tracking-row total-row">
-                    <span className="tracking-label">Total à payer</span>
-                    <span className="tracking-value">{cartTotal.toFixed(2)} DT</span>
-                  </div>
-
-                  <div className="card-footer-action">
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => setPaid(true)}
-                    >
-                      Payer
-                    </button>
-                  </div>
-
-                  {paid && (
-                    <p className="tracking-success">
-                      Paiement effectué avec succès ! Merci pour votre commande.
-                    </p>
-                  )}
-                </>
-              )}
             </div>
-          </>
+          </section>
         )}
       </main>
-
-      <footer className="footer">Pizza Pete&apos;s — Espace Client</footer>
     </div>
   );
 }

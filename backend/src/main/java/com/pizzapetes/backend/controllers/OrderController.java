@@ -3,6 +3,7 @@ package com.pizzapetes.backend.controllers;
 import com.pizzapetes.backend.entities.CartItem;
 import com.pizzapetes.backend.entities.Order;
 import com.pizzapetes.backend.entities.OrderItem;
+import com.pizzapetes.backend.entities.OrderStatus;
 import com.pizzapetes.backend.services.OrderService;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,8 +26,11 @@ public class OrderController {
     }
 
     @GetMapping("/{orderCode}/status")
-    public Order getOrderStatus(@PathVariable String orderCode) {
-        return orderService.getByCode(orderCode);
+    public List<Order> getAllOrders(@RequestParam(required = false) OrderStatus status) {
+        if (status != null) {
+            return orderService.getOrdersByStatus(status);
+        }
+        return orderService.getAllOrders();
     }
 
     // PP-102
@@ -49,5 +53,14 @@ public class OrderController {
     @GetMapping("/cart")
     public List<CartItem> getCart() {
         return orderService.getCart();
+    }
+    @DeleteMapping("/cart")
+    public void clearCart() {
+        orderService.clearCart();
+    }
+
+    @DeleteMapping("/cart/{id}")
+    public void removeCartItem(@PathVariable Long id) {
+        orderService.removeCartItem(id);
     }
 }

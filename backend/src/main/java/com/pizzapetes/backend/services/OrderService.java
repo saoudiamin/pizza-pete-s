@@ -3,6 +3,7 @@ package com.pizzapetes.backend.services;
 import com.pizzapetes.backend.entities.CartItem;
 import com.pizzapetes.backend.entities.Order;
 import com.pizzapetes.backend.entities.OrderItem;
+import com.pizzapetes.backend.entities.OrderStatus;
 import com.pizzapetes.backend.repositories.CartItemRepository;
 import com.pizzapetes.backend.repositories.OrderRepository;
 import org.springframework.stereotype.Service;
@@ -59,6 +60,16 @@ public class OrderService {
         if (order == null) return null;
         order.setFavorite(!order.isFavorite());
         return orderRepository.save(order);
+    }
+    public List<Order> getOrdersByStatus(OrderStatus status) {
+        return orderRepository.findByStatus(status);
+    }
+    public void clearCart() {
+        cartItemRepository.deleteAll();
+    }
+
+    public void removeCartItem(Long id) {
+        cartItemRepository.deleteById(id);
     }
 
     public List<CartItem> getCart() {
