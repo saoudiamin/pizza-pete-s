@@ -49,16 +49,11 @@ export default function Orders() {
 
   const [orders] = useState(sampleOrders);
 
-  const favoriteOrder = orders[0];
-
   return (
     <main className={styles.ordersPage}>
-
       <div className={styles.ordersContainer}>
-
         {/* En-tête */}
         <header className={styles.ordersHeader}>
-
           <div>
             <span className={styles.eyebrow}>
               ESPACE CLIENT
@@ -76,19 +71,18 @@ export default function Orders() {
           <button
             type="button"
             className={styles.favoriteButton}
-            onClick={() => alert("Recommander la commande favorite")}
+            onClick={() =>
+              alert("Recommander la commande favorite")
+            }
           >
             ↻ RE-ORDER MY FAVE
           </button>
-
         </header>
 
         {/* Contenu principal */}
         <div className={styles.ordersLayout}>
-
           {/* Historique */}
           <section className={styles.ordersList}>
-
             {orders.length === 0 ? (
               <div className={styles.emptyOrders}>
                 <h2>Aucune commande pour le moment</h2>
@@ -106,14 +100,11 @@ export default function Orders() {
                 />
               ))
             )}
-
           </section>
 
           {/* Profil */}
           <ProfileCard user={user} />
-
         </div>
-
       </div>
     </main>
   );
