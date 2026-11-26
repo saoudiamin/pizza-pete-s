@@ -1,0 +1,8 @@
+node_modules/
+dist/
+target/
+.idea/
+*.iml
+pizza_petes_mobile/
+.DS_Store
+Thumbs.db

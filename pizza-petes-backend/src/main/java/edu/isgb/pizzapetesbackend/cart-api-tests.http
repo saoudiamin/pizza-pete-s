@@ -1,0 +1,28 @@
+### 1. Ajouter une pizza au panier
+POST http://localhost:8080/api/cart/add
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "pizzaId": 1,
+  "tailleId": 2,
+  "pateId": 2,
+  "quantity": 2,
+  "garnitures": [
+    { "garnitureId": 1, "action": "AJOUT" }
+  ]
+}
+
+### 2. Voir le panier de l'utilisateur 1
+GET http://localhost:8080/api/cart/1
+
+### 3. Modifier la quantité de la ligne 1
+PUT http://localhost:8080/api/cart/1/items/1
+Content-Type: application/json
+
+{
+  "quantity": 3
+}
+
+### 4. Valider la commande (Checkout)
+POST http://localhost:8080/api/cart/1/checkout
