@@ -1,0 +1,39 @@
+.composer { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; margin-top: 24px; }
+.composer-options { display: grid; gap: 16px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.panel .section { margin: 0 0 12px; }
+
+button.option { font: inherit; text-align: left; cursor: pointer; color: inherit; }
+button.option:disabled { cursor: not-allowed; opacity: .5; }
+.option.selectable:nth-child(even) { background: var(--card); border-color: var(--line); }
+.option.selectable:hover:not(:disabled) { border-color: var(--red); }
+.option.selectable.active { background: var(--pink); border: 2px solid var(--red); }
+.options.bases { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.thumb { display: block; background: var(--dark); border-radius: 10px; aspect-ratio: 1/1; overflow: hidden; margin-bottom: 6px; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+button.chip { font: inherit; cursor: pointer; }
+.chip.toggle small { color: var(--muted); margin-left: 4px; }
+.chip.toggle.on { background: var(--pink); border-color: var(--red); }
+.chip.toggle:disabled { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
+
+.proposal { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  margin-top: 24px; background: var(--pink); border-radius: 18px; padding: 16px 20px; }
+.proposal-text { margin: 4px 0 0; font-weight: 600; }
+
+.summary { position: sticky; top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.summary .section { margin: 12px 0 4px; }
+.summary-text { color: var(--muted); font-size: .9rem; min-height: 2.6em; }
+.buy { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 16px 0; }
+.qty { display: inline-flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; background: var(--card); }
+.qty button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--cream); cursor: pointer; font-size: 1.1rem; }
+.qty button:hover { background: var(--pink); }
+.qty span { min-width: 20px; text-align: center; font-weight: 700; }
+.buy-total small { display: block; font-size: .7rem; letter-spacing: 1.5px; color: var(--muted); }
+.buy-total strong { font-family: 'Anton', sans-serif; font-size: 1.8rem; color: var(--red); font-weight: 400; }
+
+@media (max-width: 900px) {
+  .composer { grid-template-columns: 1fr; }
+  .summary { position: static; }
+}
