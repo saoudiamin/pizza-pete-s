@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const STATUS_LIST = ["ALL", "PENDING", "PREPARING", "DELIVERED"];
+const STATUS_LIST = ["ALL", "PENDING", "PREPARING", "DELIVERED", "IN_CART"];
 
 export default function AdminOrders({ orders, onFilterStatus, currency = "DT" }) {
   const [statusFilter, setStatusFilter] = useState("ALL");

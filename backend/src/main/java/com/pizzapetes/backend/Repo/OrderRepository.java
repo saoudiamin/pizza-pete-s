@@ -1,4 +1,4 @@
-package com.pizzapetes.backend.repositories;
+package com.pizzapetes.backend.Repo;
 
 import com.pizzapetes.backend.entities.Order;
 import com.pizzapetes.backend.entities.OrderStatus;
@@ -12,4 +12,7 @@ import java.util.Optional;
 public interface OrderRepository extends JpaRepository<Order, Long> {
     Optional<Order> findByOrderCode(String orderCode);
     List<Order> findByStatus(OrderStatus status);
+    Optional<Order> findByOrderCodeIgnoreCase(String orderCode);
+    Optional<Order> findByUserIdAndStatus(Long userId, OrderStatus status);
+    List<Order> findByStatusNotOrderByUpdatedAtDesc(OrderStatus status);
 }

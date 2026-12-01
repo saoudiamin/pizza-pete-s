@@ -1,8 +1,9 @@
 package com.pizzapetes.backend.controllers;
 
+import com.pizzapetes.backend.dto.OrderItemResponse;
+import com.pizzapetes.backend.dto.OrderResponse;
+import com.pizzapetes.backend.dto.OrderStatusResponse;
 import com.pizzapetes.backend.entities.CartItem;
-import com.pizzapetes.backend.entities.Order;
-import com.pizzapetes.backend.entities.OrderItem;
 import com.pizzapetes.backend.entities.OrderStatus;
 import com.pizzapetes.backend.services.OrderService;
 import org.springframework.web.bind.annotation.*;
@@ -21,39 +22,35 @@ public class OrderController {
     }
 
     @GetMapping
-    public List<Order> getAllOrders() {
-        return orderService.getAllOrders();
+    public List<OrderResponse> getOrders(@RequestParam(required = false) OrderStatus status) {
+        return orderService.getOrders(status);
     }
 
-    @GetMapping("/{orderCode}/status")
-    public List<Order> getAllOrders(@RequestParam(required = false) OrderStatus status) {
-        if (status != null) {
-            return orderService.getOrdersByStatus(status);
-        }
-        return orderService.getAllOrders();
+    @GetMapping("/{code}/status")
+    public OrderStatusResponse getStatus(@PathVariable String code) {
+        return orderService.getOrderStatus(code);
     }
 
-    // PP-102
-    @GetMapping("/{orderCode}/items")
-    public List<OrderItem> getOrderItems(@PathVariable String orderCode) {
-        return orderService.getOrderItems(orderCode);
+    @GetMapping("/{code}/items")
+    public List<OrderItemResponse> getItems(@PathVariable String code) {
+        return orderService.getOrderItems(code);
     }
 
-    // PP-103
-    @PostMapping("/{orderCode}/reorder")
-    public List<CartItem> reorder(@PathVariable String orderCode) {
-        return orderService.reorder(orderCode);
+    @PatchMapping("/{code}/favorite")
+    public OrderResponse toggleFavorite(@PathVariable String code) {
+        return orderService.toggleFavorite(code);
     }
 
-    @PatchMapping("/{orderCode}/favorite")
-    public Order toggleFavorite(@PathVariable String orderCode) {
-        return orderService.toggleFavorite(orderCode);
+    @PostMapping("/{code}/reorder")
+    public List<CartItem> reorder(@PathVariable String code) {
+        return orderService.reorder(code);
     }
 
     @GetMapping("/cart")
     public List<CartItem> getCart() {
         return orderService.getCart();
     }
+
     @DeleteMapping("/cart")
     public void clearCart() {
         orderService.clearCart();

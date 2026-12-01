@@ -35,9 +35,20 @@ public class Order {
 
     private boolean favorite = false;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    private java.util.List<OrderItem> items = new java.util.ArrayList<>();
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderItem> items = new ArrayList<>();
 
     public java.util.List<OrderItem> getItems() { return items; }
     public void setItems(java.util.List<OrderItem> items) { this.items = items; }
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    private Double total = 0.0;
+    private String pickupMode;
+    private String customerName;
+    private String customerPhone;
+    private String notes;
+    private Integer reorderCount = 0;
 }

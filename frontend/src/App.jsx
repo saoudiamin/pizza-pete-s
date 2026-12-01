@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import MesCommandes from "./pages/MesCommandes";
-import Panier from "./pages/Panier";
+import CartPage from "./pages/CartPage";
 import AdminOrders from "./pages/AdminOrders";
+import MenuPage from "./pages/MenuPage";
+import PizzaDetailsPage from "./pages/PizzaDetailsPage";
+import ComposerPage from "./pages/ComposerPage";
+import CartService from "./cartService";
 
 const API_URL = "http://localhost:8080/api/orders";
 const CURRENCY = "DT";
+const USER_ID = 1;
 
 function BagIcon() {
   return (
@@ -45,13 +50,13 @@ function LoginIcon() {
 }
 
 export default function App() {
-  const [page, setPage] = useState("commandes");
+  const [page, setPage] = useState("menu");
+  const [selectedPizzaId, setSelectedPizzaId] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
 
   const [orders, setOrders] = useState([]);
   const [adminOrders, setAdminOrders] = useState([]);
-  const [cart, setCart] = useState([]);
-  const [cartMessage, setCartMessage] = useState("");
+  const [cart, setCart] = useState({ items: [], total: 0 });
   const [error, setError] = useState("");
 
   const fetchOrders = async () => {
@@ -69,8 +74,8 @@ export default function App() {
 
   const fetchCart = async () => {
     try {
-      const res = await fetch(`${API_URL}/cart`);
-      if (res.ok) setCart(await res.json());
+      const data = await CartService.getCart(USER_ID);
+      setCart(data);
     } catch {
       // Silencieux
     }
@@ -106,45 +111,27 @@ export default function App() {
 
   const handleReorder = async (code) => {
     setError("");
-    setCartMessage("");
     try {
       const res = await fetch(`${API_URL}/${encodeURIComponent(code)}/reorder`, {
         method: "POST",
       });
       if (!res.ok) throw new Error();
-      const added = await res.json();
       await fetchCart();
-      setCartMessage(
-        `${added.length} article(s) disponible(s) de #${code} ajouté(s) au panier.`
-      );
       setPage("panier");
     } catch {
       setError("Erreur lors de l'ajout au panier.");
     }
   };
 
-  const handleRemoveCartItem = async (id) => {
-    try {
-      const res = await fetch(`${API_URL}/cart/${id}`, { method: "DELETE" });
-      if (res.ok) await fetchCart();
-    } catch {
-      setError("Erreur lors de la suppression de l'article.");
-    }
+  const handleOrderConfirmed = async () => {
+    await fetchOrders();
+    await fetchCart();
+    setPage("commandes");
   };
 
-  const handleClearCart = async () => {
-    try {
-      const res = await fetch(`${API_URL}/cart`, { method: "DELETE" });
-      if (res.ok) setCart([]);
-    } catch {
-      setError("Erreur lors du vidage du panier.");
-    }
-  };
-
-  const cartTotal = cart.reduce(
-    (sum, item) => sum + item.unitPrice * item.quantity,
-    0
-  );
+  const cartItems = cart?.items || [];
+  const cartTotal = Number(cart?.total || 0);
+  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <div className="app-shell">
@@ -152,7 +139,7 @@ export default function App() {
         <button
           type="button"
           className="brand-logo"
-          onClick={() => setPage("commandes")}
+          onClick={() => setPage("menu")}
         >
           PIZZA PETE&apos;S <span className="brand-dot">.</span>
         </button>
@@ -160,14 +147,7 @@ export default function App() {
         <nav className="nav-links">
           <button
             type="button"
-            className={`nav-link ${page === "accueil" ? "active" : ""}`}
-            onClick={() => setPage("accueil")}
-          >
-            Accueil
-          </button>
-          <button
-            type="button"
-            className={`nav-link ${page === "menu" ? "active" : ""}`}
+            className={`nav-link ${page === "accueil" || page === "menu" ? "active" : ""}`}
             onClick={() => setPage("menu")}
           >
             Menu
@@ -205,7 +185,7 @@ export default function App() {
             <span>
               {cartTotal.toFixed(2)} {CURRENCY}
             </span>
-            <span className="cart-badge">{cart.length}</span>
+            <span className="cart-badge">{cartCount}</span>
           </button>
 
           <button
@@ -222,6 +202,44 @@ export default function App() {
       <main className="main-content">
         {error && <p className="feedback-error center-error">{error}</p>}
 
+        {(page === "accueil" || page === "menu") && (
+          <MenuPage
+            userId={USER_ID}
+            currency={CURRENCY}
+            onCartUpdated={fetchCart}
+            onSelectPizzaDetails={(id) => {
+              setSelectedPizzaId(id);
+              setPage("details");
+            }}
+            onCustomizePizza={(id) => {
+              setSelectedPizzaId(id);
+              setPage("composer");
+            }}
+          />
+        )}
+
+        {page === "details" && (
+          <PizzaDetailsPage
+            pizzaId={selectedPizzaId}
+            currency={CURRENCY}
+            onBackToMenu={() => setPage("menu")}
+            onCustomizePizza={(id) => {
+              setSelectedPizzaId(id);
+              setPage("composer");
+            }}
+          />
+        )}
+
+        {page === "composer" && (
+          <ComposerPage
+            userId={USER_ID}
+            currency={CURRENCY}
+            initialPizzaId={selectedPizzaId}
+            onCartUpdated={fetchCart}
+            onGoToCart={() => setPage("panier")}
+          />
+        )}
+
         {page === "commandes" && (
           <MesCommandes
             orders={orders}
@@ -234,13 +252,12 @@ export default function App() {
         )}
 
         {page === "panier" && (
-          <Panier
+          <CartPage
+            userId={USER_ID}
             cart={cart}
-            message={cartMessage}
-            onBackToOrders={() => setPage("commandes")}
-            onRemoveItem={handleRemoveCartItem}
-            onClearCart={handleClearCart}
-            currency={CURRENCY}
+            onCartUpdated={fetchCart}
+            onBackToComposer={() => setPage("composer")}
+            onOrderConfirmed={handleOrderConfirmed}
           />
         )}
 
@@ -250,17 +267,6 @@ export default function App() {
             onFilterStatus={fetchAdminByStatus}
             currency={CURRENCY}
           />
-        )}
-
-        {(page === "accueil" || page === "menu" || page === "composer") && (
-          <section className="page-container">
-            <div className="pp-card empty-card">
-              <h2 className="card-heading">{page.toUpperCase()}</h2>
-              <p className="muted-text">
-                Emplacement prêt pour intégrer la page de l&apos;équipe.
-              </p>
-            </div>
-          </section>
         )}
       </main>
     </div>

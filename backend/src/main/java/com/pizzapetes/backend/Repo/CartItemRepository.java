@@ -1,4 +1,4 @@
-package com.pizzapetes.backend.repositories;
+package com.pizzapetes.backend.Repo;
 
 import com.pizzapetes.backend.entities.CartItem;
 import org.springframework.data.jpa.repository.JpaRepository;
