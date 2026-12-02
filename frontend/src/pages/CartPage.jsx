@@ -1,19 +1,35 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import CartService from '../cartService';
+import { useAuth } from '../context/AuthContext.jsx';
+import { getToken } from '../services/api.jsx';
 import './CartPage.css';
 
 export default function CartPage({
   userId,
   cart,
+  isConnected,
+  onRequireLogin,
   onCartUpdated,
   onBackToComposer,
   onOrderConfirmed,
 }) {
+  const { user } = useAuth();
+  const isLoggedIn = Boolean(isConnected && user && getToken());
+
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      const fullName = `${user.prenom || ''} ${user.nom || ''}`.trim();
+      if (fullName && !customerName) setCustomerName(fullName);
+      const digits = String(user.telephone || '').replace(/\D/g, '').slice(-8);
+      if (digits.length === 8 && !customerPhone) setCustomerPhone(digits);
+    }
+  }, [user]);
 
   const items = cart?.items || [];
   const total = Number(cart?.total || 0);
@@ -58,6 +74,12 @@ export default function CartPage({
   const handleCheckout = async (e) => {
     e.preventDefault();
     if (items.length === 0) return;
+
+    if (!isLoggedIn) {
+      setFormError('Vous devez être connecté pour valider une commande.');
+      onRequireLogin?.();
+      return;
+    }
 
     const trimmedName = customerName.trim().replace(/\s+/g, ' ');
     const fullNameRegex = /^[a-zA-ZÀ-ÿ'-]+(?:\s+[a-zA-ZÀ-ÿ'-]+)+$/;
@@ -169,34 +191,52 @@ export default function CartPage({
               🏪 Retrait sur place (prêt en ~15–20 min)
             </div>
 
-            <label>
-              Nom et prénom <span style={{ color: '#dc2626' }}>*</span>
-            </label>
-            <input
-              type="text"
-              value={customerName}
-              onChange={handleNameChange}
-              required
-            />
+            {!isLoggedIn ? (
+              <div
+                style={{
+                  padding: '14px',
+                  borderRadius: '10px',
+                  backgroundColor: '#fef3c7',
+                  color: '#92400e',
+                  fontSize: '0.9rem',
+                  fontWeight: '600',
+                  marginBottom: '16px',
+                }}
+              >
+                🔒 Vous devez vous connecter à votre compte pour valider votre commande.
+              </div>
+            ) : (
+              <>
+                <label>
+                  Nom et prénom <span style={{ color: '#dc2626' }}>*</span>
+                </label>
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={handleNameChange}
+                  required
+                />
 
-            <label>
-              Téléphone (8 chiffres) <span style={{ color: '#dc2626' }}>*</span>
-            </label>
-            <input
-              type="tel"
-              inputMode="numeric"
-              maxLength={8}
-              value={customerPhone}
-              onChange={handlePhoneChange}
-              required
-            />
+                <label>
+                  Téléphone (8 chiffres) <span style={{ color: '#dc2626' }}>*</span>
+                </label>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={8}
+                  value={customerPhone}
+                  onChange={handlePhoneChange}
+                  required
+                />
 
-            <label>Instructions (optionnel)</label>
-            <input
-              type="text"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
+                <label>Instructions (optionnel)</label>
+                <input
+                  type="text"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </>
+            )}
 
             {formError && (
               <div
@@ -219,13 +259,23 @@ export default function CartPage({
               <strong>{total.toFixed(2)} DT</strong>
             </div>
 
-            <button
-              type="submit"
-              className="btn-primary full-width"
-              disabled={submitting}
-            >
-              {submitting ? 'VALIDATION...' : 'VALIDER LA COMMANDE'}
-            </button>
+            {isLoggedIn ? (
+              <button
+                type="submit"
+                className="btn-primary full-width"
+                disabled={submitting}
+              >
+                {submitting ? 'VALIDATION...' : 'VALIDER LA COMMANDE'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn-primary full-width"
+                onClick={() => onRequireLogin?.()}
+              >
+                SE CONNECTER POUR COMMANDER
+              </button>
+            )}
           </form>
         </div>
       )}

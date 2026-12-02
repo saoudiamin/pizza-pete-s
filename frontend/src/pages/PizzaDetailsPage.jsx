@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const PIZZAS_URL = "http://localhost:8080/api/pizzas";
 const FALLBACK_PIZZA_IMG = "/images/pizza/margherita.png";
@@ -10,6 +10,8 @@ export default function PizzaDetailsPage({
   onCustomizePizza,
 }) {
   const [pizza, setPizza] = useState(null);
+  const [selectedSizeId, setSelectedSizeId] = useState(null);
+  const [selectedDoughId, setSelectedDoughId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -25,7 +27,17 @@ export default function PizzaDetailsPage({
         return res.json();
       })
       .then((data) => {
-        if (active) setPizza(data);
+        if (!active) return;
+        setPizza(data);
+        const cleanSizes = (data.sizes || []).filter(
+          (s) => s.name?.trim().toLowerCase() !== "large"
+        );
+        const sizesToUse = cleanSizes.length > 0 ? cleanSizes : data.sizes || [];
+        const defaultSize =
+          sizesToUse.find((s) => s.name?.toLowerCase().includes("moyenne")) ||
+          sizesToUse[0];
+        setSelectedSizeId(defaultSize?.id ?? null);
+        setSelectedDoughId(data.doughs?.[0]?.id ?? null);
       })
       .catch((e) => {
         if (active) setError(e.message || "Pizza introuvable.");
@@ -38,6 +50,22 @@ export default function PizzaDetailsPage({
       active = false;
     };
   }, [pizzaId]);
+
+  const displayedSizes = useMemo(() => {
+    const list = pizza?.sizes || [];
+    const filtered = list.filter((s) => s.name?.trim().toLowerCase() !== "large");
+    return filtered.length > 0 ? filtered : list;
+  }, [pizza]);
+
+  const computedPrice = useMemo(() => {
+    if (!pizza) return 0;
+    const base = Number(pizza.basePrice || 0);
+    const sizeObj = displayedSizes.find((s) => s.id === selectedSizeId);
+    const doughObj = (pizza.doughs || []).find((d) => d.id === selectedDoughId);
+    const coef = Number(sizeObj?.coefficient ?? 1);
+    const supp = Number(doughObj?.supplement ?? 0);
+    return Number((base * coef + supp).toFixed(2));
+  }, [pizza, displayedSizes, selectedSizeId, selectedDoughId]);
 
   const getPizzaImage = (p) => {
     if (p?.imageUrl) return p.imageUrl;
@@ -86,7 +114,7 @@ export default function PizzaDetailsPage({
                   {pizza.name}
                 </h1>
                 <span className="order-total" style={{ fontSize: "2rem" }}>
-                  {Number(pizza.basePrice || 0).toFixed(2)} {currency}
+                  {computedPrice.toFixed(2)} {currency}
                 </span>
               </div>
 
@@ -110,11 +138,16 @@ export default function PizzaDetailsPage({
               <div className="details-block">
                 <h3 className="comp-section-title">TAILLES DISPONIBLES</h3>
                 <div className="tab-pills" style={{ marginTop: "8px" }}>
-                  {(pizza.sizes || []).map((s) => (
-                    <span key={s.id} className="pill-tab">
+                  {displayedSizes.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={`pill-tab ${selectedSizeId === s.id ? "active" : ""}`}
+                      onClick={() => setSelectedSizeId(s.id)}
+                    >
                       {s.name} {s.diameterCm ? `(Ø ${s.diameterCm} cm)` : ""} · ×
                       {s.coefficient}
-                    </span>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -123,9 +156,14 @@ export default function PizzaDetailsPage({
                 <h3 className="comp-section-title">TYPES DE PÂTE</h3>
                 <div className="tab-pills" style={{ marginTop: "8px" }}>
                   {(pizza.doughs || []).map((d) => (
-                    <span key={d.id} className="pill-tab">
+                    <button
+                      key={d.id}
+                      type="button"
+                      className={`pill-tab ${selectedDoughId === d.id ? "active" : ""}`}
+                      onClick={() => setSelectedDoughId(d.id)}
+                    >
                       {d.name} (+{Number(d.supplement || 0).toFixed(2)} {currency})
-                    </span>
+                    </button>
                   ))}
                 </div>
               </div>
