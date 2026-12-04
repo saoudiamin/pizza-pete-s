@@ -10,6 +10,7 @@ import com.pizzapetes.backend.entities.CartItem;
 import com.pizzapetes.backend.entities.Order;
 import com.pizzapetes.backend.entities.OrderItem;
 import com.pizzapetes.backend.entities.OrderStatus;
+import com.pizzapetes.backend.entities.Role;
 import com.pizzapetes.backend.entities.User;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -33,10 +34,19 @@ public class OrderService {
         this.userRepo = userRepo;
     }
 
-    public List<OrderResponse> getOrders(OrderStatus status) {
-        List<Order> orders = (status == null)
-                ? orderRepo.findByStatusNotOrderByUpdatedAtDesc(OrderStatus.IN_CART)
-                : orderRepo.findByStatus(status);
+    public List<OrderResponse> getOrders(OrderStatus status, User currentUser) {
+        List<Order> orders;
+
+        if (currentUser != null && currentUser.getRole() != Role.ADMIN) {
+            orders = (status == null)
+                    ? orderRepo.findByUserIdAndStatusNotOrderByUpdatedAtDesc(currentUser.getId(), OrderStatus.IN_CART)
+                    : orderRepo.findByUserIdAndStatusOrderByUpdatedAtDesc(currentUser.getId(), status);
+        } else {
+            orders = (status == null)
+                    ? orderRepo.findByStatusNotOrderByUpdatedAtDesc(OrderStatus.IN_CART)
+                    : orderRepo.findByStatus(status);
+        }
+
         return orders.stream().map(this::toDto).toList();
     }
 
@@ -59,7 +69,6 @@ public class OrderService {
     public List<CartItem> reorder(String code) {
         Order source = getOrder(code);
 
-        // Incrémenter le compteur de répétition pour les statistiques / préférences client
         int currentCount = (source.getReorderCount() != null) ? source.getReorderCount() : 0;
         source.setReorderCount(currentCount + 1);
         orderRepo.save(source);

@@ -13,10 +13,8 @@ export function AuthProvider({ children }) {
       setUser(u);
       return u; // la page de connexion s'en sert pour rediriger selon le rôle
     },
-    register: async (form) => setUser(await auth.register(form)),
-    logout: () => {
-      auth.logout();
-      setUser(null);
+    register: async (form) => {
+      await auth.register(form);
     },
   };
 

@@ -1,0 +1,235 @@
+
+/* ================================
+   PAGE PROFIL
+================================ */
+
+.profilePage {
+  min-height: 100vh;
+  padding: 55px 8%;
+  background: linear-gradient(
+    135deg,
+    #f3e7dc,
+    #fbf5ef,
+    #f1dfce
+  );
+  color: #261d1a;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+/* ================================
+   EN-TETE DE LA PAGE
+================================ */
+
+.profileHeader {
+  max-width: 1250px;
+  margin: 0 auto 45px;
+}
+
+.profileHeader h1 {
+  color: #241b19;
+  font-size: 64px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  margin: 12px 0;
+  text-transform: uppercase;
+}
+
+.profileHeader p {
+  max-width: 700px;
+  color: #75665f;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.profileHeader::before {
+  content: "MON COMPTE";
+  display: block;
+  color: #95502d;
+  font-size: 12px;
+  letter-spacing: 5px;
+  font-weight: bold;
+}
+
+/* ================================
+   DISPOSITION DES CARTES
+================================ */
+
+.profileGrid {
+  max-width: 1250px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
+  gap: 30px;
+  align-items: stretch;
+}
+
+/* ================================
+   CARTES PROFIL ET FORMULAIRE
+================================ */
+
+:global(.profile-summary),
+:global(.profile-form) {
+  background: rgba(255, 252, 248, 0.85);
+  border: 1px solid #e5d6ca;
+  border-radius: 28px;
+  padding: 32px;
+  box-shadow: 0 12px 35px rgba(83, 48, 35, 0.06);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Titres des cartes */
+
+:global(.profile-summary h2),
+:global(.profile-form h2) {
+  color: #2b201d;
+  font-size: 27px;
+  font-weight: 900;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+/* ================================
+   INFORMATIONS PERSONNELLES
+================================ */
+
+:global(.profile-info) {
+  margin-top: 25px;
+}
+
+:global(.profile-info p) {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid #eadfd7;
+  color: #75665f;
+  font-size: 15px;
+}
+
+:global(.profile-info strong) {
+  color: #49332b;
+}
+
+/* ================================
+   FORMULAIRE
+================================ */
+
+:global(.profile-form form) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin-top: 30px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+:global(.profile-form label) {
+  color: #806f65;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 12px;
+  min-width: 0;
+}
+
+:global(.profile-form input) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid #e1d5cc;
+  border-radius: 18px;
+  background: #faf6f2;
+  color: #302622;
+  font-size: 15px;
+  outline: none;
+  transition: 0.25s;
+  box-sizing: border-box;
+}
+
+:global(.profile-form input:focus) {
+  border-color: #981b2b;
+  box-shadow: 0 0 0 3px rgba(152, 27, 43, 0.08);
+}
+
+/* Les champs longs occupent toute la largeur */
+
+:global(.profile-form input[name="adresse"]) {
+  grid-column: 1 / -1;
+}
+
+/* ================================
+   BOUTONS
+================================ */
+
+:global(.profile-summary button),
+:global(.profile-form button) {
+  padding: 16px 22px;
+  border: 1px solid #e2d5cb;
+  border-radius: 35px;
+  background: transparent;
+  color: #30231f;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: 0.25s;
+  box-sizing: border-box;
+}
+
+:global(.profile-summary button) {
+  width: 100%;
+  margin-top: 25px;
+}
+
+:global(.profile-form button[type="submit"]) {
+  grid-column: 1 / -1;
+  background: #981b2b;
+  color: white;
+  border-color: #981b2b;
+}
+
+:global(.profile-summary button:hover),
+:global(.profile-form button:hover) {
+  background: #741421;
+  color: white;
+  border-color: #741421;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 900px) {
+  .profileGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .profilePage {
+    padding: 35px 5%;
+  }
+
+  .profileHeader h1 {
+    font-size: 43px;
+  }
+
+  :global(.profile-summary),
+  :global(.profile-form) {
+    padding: 22px;
+  }
+
+  :global(.profile-form form) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global(.profile-form input[name="adresse"]) {
+    grid-column: auto;
+  }
+}

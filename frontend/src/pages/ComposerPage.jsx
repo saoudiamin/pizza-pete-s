@@ -62,6 +62,16 @@ export default function ComposerPage({
       });
   }, [selectedPizzaId]);
 
+  const uniqueToppings = useMemo(() => {
+    const seen = new Set();
+    return (allToppings || []).filter((t) => {
+      const key = (t.name || "").trim().toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [allToppings]);
+
   const baseRecipeIds = useMemo(
     () => new Set((details?.defaultToppings || []).map((t) => t.id)),
     [details]
@@ -101,12 +111,12 @@ export default function ComposerPage({
     const supp = Number(selectedDough?.supplement ?? 0);
 
     const extraToppingsPrice = addedToppingIds.reduce((sum, id) => {
-      const t = allToppings.find((item) => item.id === id);
+      const t = uniqueToppings.find((item) => item.id === id);
       return sum + Number(t?.price || 0);
     }, 0);
 
     return Number((base * coef + supp + extraToppingsPrice).toFixed(2));
-  }, [details, selectedSize, selectedDough, addedToppingIds, allToppings]);
+  }, [details, selectedSize, selectedDough, addedToppingIds, uniqueToppings]);
 
   const totalPrice = Number((unitPrice * quantity).toFixed(2));
 
@@ -115,15 +125,15 @@ export default function ComposerPage({
     if (selectedSize) parts.push(selectedSize.name);
     if (selectedDough) parts.push(selectedDough.name);
     addedToppingIds.forEach((id) => {
-      const t = allToppings.find((x) => x.id === id);
+      const t = uniqueToppings.find((x) => x.id === id);
       if (t) parts.push(`+ ${t.name}`);
     });
     removedToppingIds.forEach((id) => {
-      const t = allToppings.find((x) => x.id === id);
+      const t = uniqueToppings.find((x) => x.id === id);
       if (t) parts.push(`Sans ${t.name}`);
     });
     return parts.join(" · ");
-  }, [selectedSize, selectedDough, addedToppingIds, removedToppingIds, allToppings]);
+  }, [selectedSize, selectedDough, addedToppingIds, removedToppingIds, uniqueToppings]);
 
   const getPizzaImage = (pizza) => {
     if (pizza?.imageUrl) return pizza.imageUrl;
@@ -320,7 +330,7 @@ export default function ComposerPage({
                   </span>
                 </div>
                 <div className="toppings-grid">
-                  {allToppings.map((t) => {
+                  {uniqueToppings.map((t) => {
                     const isBase = baseRecipeIds.has(t.id);
                     const isRemoved = removedToppingIds.includes(t.id);
                     const isAdded = addedToppingIds.includes(t.id);

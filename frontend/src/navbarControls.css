@@ -1,0 +1,226 @@
+/* ===== SEGMENTED LANGUAGE PILL (FR | EN | AR) ===== */
+.lang-pill-group {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(152, 27, 43, 0.08);
+  border: 1px solid rgba(152, 27, 43, 0.2);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.lang-pill-btn {
+  border: none;
+  background: transparent;
+  color: #5c4942;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lang-pill-btn:hover {
+  color: #981b2b;
+}
+
+.lang-pill-btn.active {
+  background: #981b2b;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(152, 27, 43, 0.35);
+}
+
+/* ===== ANIMATED THEME TOGGLE SWITCH ===== */
+.theme-switch {
+  position: relative;
+  width: 58px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(152, 27, 43, 0.22);
+  background: linear-gradient(135deg, #f6e7d8, #ead2bc);
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease;
+  box-sizing: border-box;
+}
+
+.theme-switch.dark {
+  background: linear-gradient(135deg, #2b211f, #181312);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.theme-switch-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  color: #981b2b;
+  opacity: 0.85;
+}
+
+.theme-switch.dark .theme-switch-icon {
+  color: #f4c97a;
+}
+
+.theme-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #981b2b;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease;
+}
+
+.theme-switch.dark .theme-switch-thumb {
+  transform: translateX(27px);
+  background: #f4c97a;
+}
+
+/* ===== AVATAR PROFIL & LOGOUT ===== */
+.nav-avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px 3px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(152, 27, 43, 0.25);
+  background: rgba(152, 27, 43, 0.08);
+  color: inherit;
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-avatar-btn:hover {
+  background: #981b2b;
+  color: #ffffff;
+}
+
+.nav-avatar-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #981b2b;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  overflow: hidden;
+}
+
+.nav-avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nav-logout-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(152, 27, 43, 0.22);
+  background: transparent;
+  color: #981b2b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-logout-icon:hover {
+  background: #981b2b;
+  color: #ffffff;
+}
+
+/* ===== DARK MODE GLOBAL ===== */
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root,
+html[data-theme="dark"] .app-shell,
+html[data-theme="dark"] .main-content {
+  background: #141110 !important;
+  color: #f4ece6 !important;
+}
+
+html[data-theme="dark"] .navbar {
+  background: #1d1816 !important;
+  border-bottom: 1px solid #332a27 !important;
+}
+
+html[data-theme="dark"] .brand-logo,
+html[data-theme="dark"] .nav-link,
+html[data-theme="dark"] .page-title,
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3 {
+  color: #f4ece6 !important;
+}
+
+html[data-theme="dark"] .nav-link.active {
+  color: #ff6b7d !important;
+}
+
+html[data-theme="dark"] .pp-card,
+html[data-theme="dark"] .pizza-card,
+html[data-theme="dark"] .cart-item-card,
+html[data-theme="dark"] .checkout-card,
+html[data-theme="dark"] .empty-cart-card,
+html[data-theme="dark"] .profile-summary,
+html[data-theme="dark"] .profile-form,
+html[data-theme="dark"] .order-card {
+  background: #221c1a !important;
+  border-color: #382e2b !important;
+  color: #f4ece6 !important;
+}
+
+html[data-theme="dark"] .lang-pill-group {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="dark"] .lang-pill-btn {
+  color: #d6c8be;
+}
+
+html[data-theme="dark"] .nav-avatar-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f4ece6;
+}
+
+html[data-theme="dark"] .nav-logout-icon {
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f4ece6;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background: #2b2320 !important;
+  color: #f4ece6 !important;
+  border-color: #463a35 !important;
+}
+.navbar {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  gap: 10px !important;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 8px !important;
+  flex-shrink: 0;
+}

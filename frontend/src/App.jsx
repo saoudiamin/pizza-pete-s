@@ -1,17 +1,21 @@
 import { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import { getToken } from "./services/api.jsx";
+import { TRANSLATIONS } from "./i18n.js";
+import "./navbarControls.css";
 import MesCommandes from "./pages/MesCommandes";
 import CartPage from "./pages/CartPage";
 import AdminOrders from "./pages/AdminOrders";
 import MenuPage from "./pages/MenuPage";
 import PizzaDetailsPage from "./pages/PizzaDetailsPage";
 import ComposerPage from "./pages/ComposerPage";
+import Profile from "./pages/Profile.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import CartService from "./cartService";
 
 const API_URL = "http://localhost:8080/api/orders";
+const USERS_API = "http://localhost:8080/api/users";
 const CURRENCY = "DT";
 
 function BagIcon() {
@@ -34,6 +38,15 @@ function LoginIcon() {
   );
 }
 
+function DefaultAvatarIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+}
+
 function AppContent() {
   const { user, logout } = useAuth();
   const isConnected = Boolean(user);
@@ -42,16 +55,45 @@ function AppContent() {
   const [page, setPage] = useState("menu");
   const [selectedPizzaId, setSelectedPizzaId] = useState(null);
   const [loginNotice, setLoginNotice] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
+
+  const [theme, setTheme] = useState(() => localStorage.getItem("pp_theme") || "light");
+  const [lang, setLang] = useState(() => localStorage.getItem("pp_lang") || "fr");
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.fr;
 
   const [orders, setOrders] = useState([]);
   const [adminOrders, setAdminOrders] = useState([]);
   const [cart, setCart] = useState({ items: [], total: 0 });
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("pp_theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("lang", lang);
+    document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    localStorage.setItem("pp_lang", lang);
+  }, [lang]);
+
   const authHeaders = () => {
     const token = getToken();
     return token ? { Authorization: `Bearer ${token}` } : {};
   };
+
+  useEffect(() => {
+    if (!isConnected || !user?.id || !getToken()) {
+      setAvatarUrl("");
+      return;
+    }
+    fetch(`${USERS_API}/${user.id}`, { headers: authHeaders() })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.avatarUrl) setAvatarUrl(data.avatarUrl);
+      })
+      .catch(() => {});
+  }, [isConnected, user?.id]);
 
   const fetchOrders = async () => {
     if (!isConnected || !getToken()) {
@@ -132,15 +174,24 @@ function AppContent() {
   };
 
   const handleLogout = () => {
-    logout();
+    if (logout) logout();
+    const savedTheme = localStorage.getItem("pp_theme");
+    const savedLang = localStorage.getItem("pp_lang");
+    localStorage.clear();
+    if (savedTheme) localStorage.setItem("pp_theme", savedTheme);
+    if (savedLang) localStorage.setItem("pp_lang", savedLang);
+    setAvatarUrl("");
     setOrders([]);
     setAdminOrders([]);
     setPage("menu");
+    window.location.reload();
   };
 
   const cartItems = cart?.items || [];
   const cartTotal = Number(cart?.total || 0);
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  const currentAvatar = avatarUrl || user?.avatarUrl || "";
 
   return (
     <div className="app-shell">
@@ -151,22 +202,56 @@ function AppContent() {
 
         <nav className="nav-links">
           <button type="button" className={`nav-link ${page === "accueil" || page === "menu" ? "active" : ""}`} onClick={() => setPage("menu")}>
-            Menu
+            {t.menu}
           </button>
           <button type="button" className={`nav-link ${page === "composer" ? "active" : ""}`} onClick={() => setPage("composer")}>
-            Composer
+            {t.composer}
           </button>
           <button type="button" className={`nav-link ${page === "commandes" ? "active" : ""}`} onClick={() => setPage("commandes")}>
-            Mes commandes
+            {t.orders}
           </button>
           {user?.role === "ADMIN" && (
             <button type="button" className={`nav-link ${page === "admin" ? "active" : ""}`} onClick={() => setPage("admin")}>
-              Admin
+              {t.admin}
             </button>
           )}
         </nav>
 
         <div className="nav-right">
+          <div className="lang-pill-group" role="group" aria-label="Langue">
+            {["fr", "en", "ar"].map((code) => (
+              <button
+                key={code}
+                type="button"
+                className={`lang-pill-btn ${lang === code ? "active" : ""}`}
+                onClick={() => setLang(code)}
+              >
+                {code.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className={`theme-switch ${theme === "dark" ? "dark" : ""}`}
+            onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
+            title={theme === "light" ? "Mode sombre" : "Mode clair"}
+            aria-label="Changer de thème"
+          >
+            <span className="theme-switch-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+            </span>
+            <span className="theme-switch-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </span>
+            <span className="theme-switch-thumb" />
+          </button>
+
           <button type="button" className="cart-pill" onClick={() => setPage("panier")}>
             <BagIcon />
             <span>{cartTotal.toFixed(2)} {CURRENCY}</span>
@@ -174,14 +259,30 @@ function AppContent() {
           </button>
 
           {isConnected ? (
-            <button type="button" className="nav-login-btn" onClick={handleLogout} title="Se déconnecter">
-              <LoginIcon />
-              <span>{user.prenom || "Mon compte"} (Déconnexion)</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className="nav-avatar-btn"
+                onClick={() => setPage("profile")}
+                title={t.profile}
+              >
+                <span className="nav-avatar-circle">
+                  {currentAvatar ? (
+                    <img src={currentAvatar} alt={user.prenom || "Profil"} />
+                  ) : (
+                    <DefaultAvatarIcon />
+                  )}
+                </span>
+                <span>{user.prenom || t.profile}</span>
+              </button>
+              <button type="button" className="nav-logout-icon" onClick={handleLogout} title={t.logout}>
+                <LoginIcon />
+              </button>
+            </>
           ) : (
             <button type="button" className="nav-login-btn" onClick={() => setPage("login")}>
               <LoginIcon />
-              <span>Se connecter</span>
+              <span>{t.login}</span>
             </button>
           )}
         </div>
@@ -239,13 +340,20 @@ function AppContent() {
           />
         )}
 
+        {page === "profile" && (
+          <Profile
+            onConnectClick={() => setPage("login")}
+            onAvatarUpdated={setAvatarUrl}
+          />
+        )}
+
         {page === "panier" && (
           <CartPage
             userId={currentUserId}
             cart={cart}
             isConnected={isConnected}
             onRequireLogin={() => {
-              setLoginNotice("Veuillez vous connecter pour valider votre commande.");
+              setLoginNotice(t.loginRequired);
               setPage("login");
             }}
             onCartUpdated={fetchCart}
@@ -279,7 +387,7 @@ function AppContent() {
         {page === "register" && (
           <Register
             onSuccess={() => {
-              setLoginNotice("Compte créé avec succès ! Connectez-vous avec votre email et mot de passe.");
+              setLoginNotice(t.accountCreated);
               setPage("login");
             }}
             onGoToLogin={() => {

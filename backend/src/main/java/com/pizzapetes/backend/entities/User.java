@@ -1,16 +1,20 @@
 package com.pizzapetes.backend.entities;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.Collection;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
-@Getter
-@Setter
-@Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class User {
+public class User implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,72 +28,71 @@ public class User {
 
     private String password;
     private String phone;
+    private String address;
+    private String city;
+
+    @Column(columnDefinition = "TEXT")
+    private String avatarUrl;
+
     private boolean active = true;
 
     @Enumerated(EnumType.STRING)
     private Role role = Role.CLIENT;
 
-    public Long getId() {
-        return id;
+    // ----- UserDetails (Spring Security) -----
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    @Override
+    public String getPassword() { return password; }
 
-    public String getLastName() {
-        return lastName;
-    }
+    @Override
+    public String getUsername() { return email; }
 
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
+    @Override
+    public boolean isAccountNonExpired() { return true; }
 
-    public String getFirstName() {
-        return firstName;
-    }
+    @Override
+    public boolean isAccountNonLocked() { return true; }
 
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
+    @Override
+    public boolean isCredentialsNonExpired() { return true; }
 
-    public String getEmail() {
-        return email;
-    }
+    @Override
+    public boolean isEnabled() { return active; }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
+    // ----- Getters & Setters -----
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public String getPassword() {
-        return password;
-    }
+    public String getLastName() { return lastName; }
+    public void setLastName(String lastName) { this.lastName = lastName; }
 
-    public void setPassword(String password) {
-        this.password = password;
-    }
+    public String getFirstName() { return firstName; }
+    public void setFirstName(String firstName) { this.firstName = firstName; }
 
-    public String getPhone() {
-        return phone;
-    }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
+    public void setPassword(String password) { this.password = password; }
 
-    public boolean isActive() {
-        return active;
-    }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
 
-    public void setActive(boolean active) {
-        this.active = active;
-    }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
 
-    public Role getRole() {
-        return role;
-    }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
 
-    public void setRole(Role role) {
-        this.role = role;
-    }
+    public String getAvatarUrl() { return avatarUrl; }
+    public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
+
+    public boolean isActive() { return active; }
+    public void setActive(boolean active) { this.active = active; }
+
+    public Role getRole() { return role; }
+    public void setRole(Role role) { this.role = role; }
 }

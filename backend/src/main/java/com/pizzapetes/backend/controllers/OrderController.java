@@ -5,7 +5,9 @@ import com.pizzapetes.backend.dto.OrderResponse;
 import com.pizzapetes.backend.dto.OrderStatusResponse;
 import com.pizzapetes.backend.entities.CartItem;
 import com.pizzapetes.backend.entities.OrderStatus;
+import com.pizzapetes.backend.entities.User;
 import com.pizzapetes.backend.services.OrderService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,8 +24,10 @@ public class OrderController {
     }
 
     @GetMapping
-    public List<OrderResponse> getOrders(@RequestParam(required = false) OrderStatus status) {
-        return orderService.getOrders(status);
+    public List<OrderResponse> getOrders(
+            @RequestParam(required = false) OrderStatus status,
+            @AuthenticationPrincipal User currentUser) {
+        return orderService.getOrders(status, currentUser);
     }
 
     @GetMapping("/{code}/status")

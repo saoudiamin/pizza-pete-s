@@ -15,4 +15,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Optional<Order> findByOrderCodeIgnoreCase(String orderCode);
     Optional<Order> findByUserIdAndStatus(Long userId, OrderStatus status);
     List<Order> findByStatusNotOrderByUpdatedAtDesc(OrderStatus status);
+    List<Order> findByUserIdAndStatusNotOrderByUpdatedAtDesc(Long userId, OrderStatus status);
+    List<Order> findByUserIdAndStatusOrderByUpdatedAtDesc(Long userId, OrderStatus status);
 }
