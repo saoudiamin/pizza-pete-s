@@ -1,154 +1,175 @@
-# Pizza Pete's
+# 🍕 Pizza Pete’s
 
-Application web de commande de pizzas composée d'une interface React, d'une API REST Spring Boot et d'une base de données PostgreSQL. Le frontend permet actuellement de consulter le menu, de se connecter et de créer un compte.
+Application web (et conception mobile) de commande de pizzas en ligne permettant aux clients de consulter le catalogue, personnaliser leurs pizzas, gérer leur panier, suivre leurs commandes et recommander leurs favoris en un clic.
 
-## Fonctionnalités et avancement
+---
 
-### Présentes dans le code
+## 🛠️ Stack Technique
 
-- Affichage des pizzas disponibles, chargées depuis l'API et la base PostgreSQL.
-- Connexion client ou administrateur avec émission d'un jeton JWT.
-- Endpoint backend d'inscription client avec validation des champs, vérification de l'e-mail et du téléphone, et mot de passe encodé avec BCrypt.
-- Pages frontend d'accueil, de connexion et d'inscription.
-- Création au démarrage du compte administrateur initial et des données de catalogue manquantes (tailles, pâtes, garnitures et pizzas).
-- Le backend peut servir les fichiers frontend présents dans `back/src/main/resources/static`.
+* **Front-end :** React (Vite) — `http://localhost:5173`
+* **Back-end :** Spring Boot (Java, Maven, Spring Data JPA, Lombok) — `http://localhost:8080`
+* **Base de données :** PostgreSQL
+* **Tests API :** Postman
+* **Gestion de version :** Git / GitHub
 
-### À terminer ou à valider
+---
 
-- Le formulaire React d'inscription et l'endpoint backend sont présents, mais le parcours complet d'inscription, notamment la création de session côté frontend après la réponse, reste à valider et finaliser.
-- Les entités JPA de commande, panier et favoris sont présentes, mais aucun endpoint REST correspondant n'est actuellement déclaré.
-- La personnalisation par taille, pâte et garnitures est représentée en partie dans les données, mais aucun parcours utilisateur/API de personnalisation n'est implémenté.
-- La gestion de profil et l'administration du catalogue ne disposent pas encore de routes dédiées dans les contrôleurs présents.
+## 👥 Équipe & Répartition initiale
 
-## Technologies
+### 1. Étude de l’existant, critique et solutions
 
-| Partie | Technologies vérifiées dans le dépôt |
-| --- | --- |
-| Frontend | React 18.3, React Router 6.28, Vite 5.4, JavaScript |
-| Backend | Java 17 (version configurée dans Maven), Spring Boot 3.5.16, Spring Web, Spring Security, Spring Data JPA, Jakarta Validation, Maven |
-| Données | PostgreSQL, Hibernate/JPA |
-| Authentification | Spring Security, JWT avec JJWT 0.13, BCrypt |
-| Communication | API REST JSON, HTTP, CORS pour le serveur Vite local |
+| Membre(s) | Travail attribué | Livrable |
+| :--- | :--- | :--- |
+| **Mariem & Yosr** | Étude de l’existant interne et externe | Présentation des solutions étudiées, fonctionnalités principales et bonnes pratiques |
+| **Fares & Amin** | Analyse critique de l’existant | Comparaison argumentée : points forts, limites et besoins non couverts |
+| **Nourane** | Proposition des solutions & vérification | Solutions d’amélioration pour Pizza Pete’s et relecture de cohérence |
 
-> Le `pom.xml` configure Java 17. Un JDK plus récent peut exécuter le projet, mais la version source ciblée par Maven est 17.
+### 2. Besoins et modélisation (UML & Architecture)
 
-## Architecture
+| Ordre | Responsable | Travail à réaliser |
+| :---: | :--- | :--- |
+| 1 | **Nourane** | Identification des acteurs, besoins fonctionnels (BF) et non fonctionnels (BNF) |
+| 2 | **Fares** | Élaboration du Product Backlog |
+| 3 | **Amin** | Diagramme global de cas d’utilisation — Application Web |
+| 4 | **Mariem** | Diagramme global de cas d’utilisation — Application Mobile |
+| 5 | **Yosr** | Définition de l’architecture globale du système |
 
-```text
-.
-├── back/
-│   ├── pom.xml
-│   └── src/main/
-│       ├── java/com/pizzapete/
-│       │   ├── PizzaPeteApplication.java
-│       │   ├── config/DataSeeder.java
-│       │   ├── controllers/
-│       │   │   ├── AuthController.java
-│       │   │   ├── FrontController.java
-│       │   │   └── PizzaController.java
-│       │   ├── dto/                 # LoginRequest, LoginResponse, RegisterRequest, PizzaDto
-│       │   ├── entities/            # Utilisateur, Pizza, Taille, Pate, Commande, Favori, etc.
-│       │   ├── repositories/        # Repositories JPA du catalogue et des utilisateurs
-│       │   ├── security/            # SecurityConfig et JwtAuthFilter
-│       │   ├── services/            # JwtService et CustomUserDetailsService
-│       │   └── resources/
-│       │       ├── application.properties
-│       │       └── static/          # Frontend compilé actuellement suivi dans le dépôt
-├── front/
-│   ├── public/images/               # Images des pizzas conservées dans Git
-│   ├── public/videos/
-│   ├── src/
-│   │   ├── components/              # Header et BackgroundVideo
-│   │   ├── context/AuthContext.jsx
-│   │   ├── pages/                   # Home, Login et Register
-│   │   └── services/                # Client API, auth et catalogue
-│   ├── package.json
-│   └── vite.config.js
-└── README.md
+---
+
+## 🚀 Organisation du Sprint 1
+
+> **Objectif :** Authentification, gestion des comptes, du catalogue de pizzas et du panier/commandes.  
+> **Volume :** 10 User Stories • 30 Story Points
+
+### Répartition par membre
+
+| Membre | User Stories | Sous-tâches | Charge estimée |
+| :--- | :--- | :--- | :---: |
+| **Gueddich Fares** | US01, US08 | ST-01.1 à ST-01.3 • ST-08.1 à ST-08.3 | 25 h |
+| **Saoudi Med Amin** | US51, US57 | ST-51.1 à ST-51.3 • ST-57.1 à ST-57.3 | 25 h |
+| **Meftehi Yosr** | US37, US45 | ST-37.1 à ST-37.3 • ST-45.1 à ST-45.3 | 24 h |
+| **Souibki Mariem** | US26, US32 | ST-26.1 à ST-26.3 • ST-32.1 à ST-32.3 | 23 h |
+| **Sanaa Nourane** | US15, US20 | ST-15.1 à ST-15.2 • ST-20.1 à ST-20.3 | 22 h |
+
+### Détail des User Stories
+
+* **Authentification & Comptes**
+  * **US01** *(3 SP — Fares)* : Créer un compte client (interface, validation, structure BDD).
+  * **US08** *(3 SP — Fares)* : Se connecter en tant que client ou administrateur (React + Spring Boot).
+  * **US15** *(1 SP — Nourane)* : Se déconnecter et invalider la session / le token.
+  * **US20** *(3 SP — Nourane)* : Consulter et modifier le profil client.
+* **Catalogue & Personnalisation**
+  * **US26** *(3 SP — Mariem)* : Consulter le menu dynamique des pizzas via API.
+  * **US32** *(3 SP — Mariem)* : Consulter les détails d’une pizza (ingrédients, description, prix).
+  * **US37** *(6 SP — Yosr)* : Personnaliser une pizza (taille, pâte, ajout/suppression d’ingrédients).
+* **Panier & Commandes**
+  * **US45** *(2 SP — Yosr)* : Ajouter une pizza au panier avec mise à jour dynamique du compteur.
+  * **US51** *(3 SP — Amin)* : Modifier la quantité ou supprimer un article du panier.
+  * **US57** *(3 SP — Amin)* : Consulter le récapitulatif du panier et calculer le montant total.
+
+---
+
+## 🔌 Endpoints API disponibles (Commandes, Favoris & Panier)
+
+| Méthode | Endpoint | Description |
+| :---: | :--- | :--- |
+| `GET` | `/api/orders` | Récupérer l’historique de toutes les commandes |
+| `GET` | `/api/orders/{orderCode}/status` | Consulter le statut d’une commande (insensible à la casse) |
+| `GET` | `/api/orders/{orderCode}/items` | Récupérer les articles d’une commande *(PP-102)* |
+| `POST` | `/api/orders/{orderCode}/reorder` | Ajouter les articles disponibles d’une commande au panier *(PP-103)* |
+| `PATCH` | `/api/orders/{orderCode}/favorite` | Ajouter ou retirer une commande des favoris |
+| `GET` | `/api/orders/cart` | Consulter le contenu actuel du panier |
+
+---
+
+## ⚙️ Installation et lancement en local
+
+### Prérequis
+* **Java 17+** & **Maven**
+* **Node.js 18+** & **npm**
+* **PostgreSQL**
+
+### 1. Cloner le projet
+```bash
+git clone <url-du-depot>
+cd pizza-pete-s
 ```
 
-`FrontController` sert l'interface depuis `static` quand elle est compilée dans le backend. En développement, Vite sert le frontend séparément sur le port 5173.
+### 2. Lancer le Back-end (Spring Boot)
+Aucun secret n'est écrit dans le code : ils se donnent par variables d'environnement.
 
-## Prérequis
-
-- JDK 17 ou plus récent.
-- Maven installé et disponible dans le `PATH` (le dépôt ne contient pas de Maven Wrapper).
-- Node.js 18 ou plus récent et npm.
-- PostgreSQL démarré localement.
-
-## Installation et lancement sous Windows PowerShell
-
-### 1. Préparer PostgreSQL
-
-Le backend attend une base `pizzapetes` et l'utilisateur `postgres` sur `localhost:5432`. Si la base n'existe pas encore, crée-la depuis PowerShell :
+| Variable | Rôle |
+| :--- | :--- |
+| `DB_PASSWORD` | Mot de passe PostgreSQL (obligatoire) |
+| `JWT_SECRET` | Clé Base64 d'au moins 256 bits pour signer les jetons (obligatoire) |
+| `ADMIN_PASSWORD` | Mot de passe du compte admin `admin@pizzapetes.tn`, créé au premier démarrage |
+| `DB_URL`, `DB_USERNAME`, `ADMIN_EMAIL`, `CORS_ORIGIN` | Facultatives (valeurs par défaut dans `application.properties`) |
 
 ```powershell
-psql -U postgres -c "CREATE DATABASE pizzapetes;"
-```
-
-La configuration est dans `back/src/main/resources/application.properties`. Elle lit le mot de passe PostgreSQL depuis `DB_PASSWORD`. Les tables sont mises à jour par Hibernate (`spring.jpa.hibernate.ddl-auto=update`).
-
-### 2. Lancer le backend
-
-Dans un premier terminal PowerShell, depuis la racine du dépôt :
-
-```powershell
-cd .\back
-$env:DB_PASSWORD = "votre_mot_de_passe_postgres"
-$env:ADMIN_PASSWORD = "votre_mot_de_passe_admin"
-$jwtBytes = New-Object byte[] 32
-[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($jwtBytes)
-$env:JWT_SECRET = [Convert]::ToBase64String($jwtBytes)
+cd backend
+$env:DB_PASSWORD="<mot de passe PostgreSQL>"
+$env:ADMIN_PASSWORD="<mot de passe admin>"
+$env:JWT_SECRET=[Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
 mvn spring-boot:run
 ```
+Le serveur démarre sur **`http://localhost:8080`**. Au premier démarrage, le compte admin, les tailles, les pâtes, les garnitures et sept pizzas sont créés si la base est vide.
 
-Le backend démarre sur <http://localhost:8080>. `JWT_SECRET` doit être une clé Base64 d'au moins 256 bits. Le compte administrateur créé par défaut utilise l'adresse `admin@pizzapetes.tn`; son mot de passe vient de `ADMIN_PASSWORD`.
-
-### 3. Lancer le frontend
-
-Dans un second terminal PowerShell, depuis la racine du dépôt :
-
-```powershell
-cd .\front
+### 3. Lancer le Front-end (React)
+Dans un nouveau terminal :
+```bash
+cd frontend
 npm install
 npm run dev
 ```
+L’application est accessible sur **`http://localhost:5173`**.
 
-Vite affiche l'adresse du frontend, normalement <http://localhost:5173>. L'URL API par défaut est `http://localhost:8080/api`; elle peut être remplacée par `VITE_API_URL` dans l'environnement Vite. Le backend autorise l'origine locale `http://localhost:5173`.
+---
 
-## Variables d'environnement
+## 📁 Structure du dépôt
 
-| Variable | Usage |
-| --- | --- |
-| `DB_PASSWORD` | Mot de passe du rôle PostgreSQL `postgres` |
-| `JWT_SECRET` | Clé de signature JWT encodée en Base64 (256 bits minimum) |
-| `ADMIN_PASSWORD` | Mot de passe du compte administrateur initial |
-| `VITE_API_URL` | URL de l'API pour le frontend; valeur par défaut `http://localhost:8080/api` |
+```text
+pizza-pete-s/
+├── backend/          # API REST Spring Boot (entities, repositories, services, controllers)
+├── frontend/         # Interface utilisateur React (Vite)
+└── README.md         # Documentation du projet
+```
 
-Ne placez pas de vrais secrets dans Git. `front/.env.example` ne contient qu'une URL de développement et peut servir de modèle.
+---
 
-## API REST présente
+## 🛠️ Administration et Jackpot
 
-Toutes les routes utilisent des corps/réponses JSON.
+### Catalogue (rôle `ADMIN`)
+| Méthode | Endpoint | Description |
+| :--- | :--- | :--- |
+| GET / POST | `/api/admin/pizzas` | Lister (même indisponibles) / créer une pizza |
+| PUT / DELETE | `/api/admin/pizzas/{id}` | Modifier / supprimer une pizza |
+| GET / POST | `/api/admin/sizes`, `/doughs`, `/toppings` | Lister / créer une taille, une pâte, une garniture |
+| PUT / DELETE | `/api/admin/sizes/{id}`, `/doughs/{id}`, `/toppings/{id}` | Modifier / supprimer |
+| GET | `/api/sizes`, `/api/doughs` | Options publiques de personnalisation |
 
-| Méthode | Route | Accès | Description |
-| --- | --- | --- | --- |
-| `POST` | `/api/auth/login` | Public | Authentifie un utilisateur; corps `{ "email", "password" }`; renvoie un JWT et les informations utilisateur. |
-| `POST` | `/api/auth/register` | Public | Crée un compte client; corps `{ "prenom", "nom", "email", "telephone", "password" }`; renvoie `201` et un JWT. E-mail ou téléphone déjà utilisé : `409`. |
-| `GET` | `/api/pizzas` | Public | Renvoie les pizzas marquées comme disponibles dans le catalogue. |
+### Jackpot
+Machine à sous à 3 rouleaux : un tour coûte 1 token, trois pizzas alignées donnent une pizza offerte (tirée au hasard) ajoutée au panier à 0 DT. Le résultat est décidé côté serveur.
 
-Ce sont les seules routes API exposées par les contrôleurs présents. Les classes d'entités de commandes et de favoris ne signifient pas que des routes de commande, panier ou favoris sont déjà disponibles.
+* Tokens : 2 DT le token à la caisse (ajouté par l'admin), et à l'achat 1 token par tranche de 20 DT payés (minimum 1 token pour une commande payante, 0 pour un total nul).
+* Client : `GET /api/jackpot/me` (solde et historique), `POST /api/jackpot/spin` (jouer).
+* Admin : `GET`/`PUT /api/admin/jackpot/settings` (probabilité de gain en %), `GET /api/admin/jackpot/users?query=` (recherche par email ou téléphone), `POST /api/admin/jackpot/tokens` (ajouter des tokens), `GET /api/admin/jackpot/log` (journal des 50 derniers mouvements : qui, combien, pourquoi, solde).
+* Chaque mouvement de tokens (ajout à la caisse, gain à l'achat, tour de jeu, retrait après annulation) est enregistré dans le journal `jackpot_token_logs`.
 
-## Sécurité
+### Statut des commandes
+| Méthode | Endpoint | Accès | Description |
+| :--- | :--- | :--- | :--- |
+| PATCH | `/api/orders/{code}/cancel` | propriétaire ou ADMIN | Annule une commande (client : seulement si `PENDING`). Les tokens gagnés grâce à la commande sont retirés. |
+| PATCH | `/api/admin/orders/{code}/status` | ADMIN | Change le statut d'une commande, corps `{ "status": "PREPARING" }`. |
 
-- `/api/auth/**` est accessible sans authentification pour la connexion et l'inscription.
-- `GET /api/pizzas/**` est public.
-- `/api/admin/**` exige le rôle `ADMIN` (aucun contrôleur admin n'est actuellement présent).
-- Les autres routes `/api/**` exigent un JWT Bearer valide.
-- Les mots de passe sont encodés avec BCrypt. Les JWT sont signés avec une clé HMAC et expirent après 24 heures.
-- La configuration est sans session HTTP; la protection CSRF est désactivée pour l'API stateless.
-- CORS autorise l'origine définie par `app.cors.origin`, actuellement `http://localhost:5173`.
+Les commandes (`/api/orders/**`) et le profil (`/api/users/{id}`) ne sont accessibles qu'à leur propriétaire ou à un administrateur.
 
-## Auteur et équipe
+### Suppression des pizzas
+`DELETE /api/admin/pizzas/{id}` est une suppression douce : la pizza disparaît du menu et de l'admin, la ligne reste en base (colonne `deleted`) pour conserver l'historique.
 
-Projet Pizza Pete's réalisé dans le cadre de l'ISG Bizerte. La répartition d'équipe documentée dans le dépôt mentionne Gueddich Fares, Saoudi Med Amin, Meftehi Yosr, Souibki Mariem et Sanaa Nourane.
+### Tests
+```powershell
+cd backend
+mvn test
+```
+
+> Le panier est personnel : `/api/cart/**` exige une connexion et un client ne peut agir que sur son propre panier.

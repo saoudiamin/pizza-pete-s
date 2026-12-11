@@ -1,0 +1,144 @@
+.jp-center {
+  text-align: center;
+}
+
+.jp-center .page-subtitle {
+  margin: 0 auto 22px;
+}
+
+.jp-machine {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  margin: 28px 0;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+
+.jp-reels {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  background: var(--burgundy);
+  border-radius: 18px;
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.jp-reel {
+  width: 96px;
+  height: 110px;
+  display: grid;
+  place-items: center;
+  font-size: 3.4rem;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.18);
+}
+
+.jp-reel.spinning span {
+  animation: jp-blur 0.18s linear infinite;
+}
+
+@keyframes jp-blur {
+  0% { transform: translateY(-14px); filter: blur(2px); }
+  100% { transform: translateY(14px); filter: blur(2px); }
+}
+
+.jp-tokens {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.jp-tokens strong {
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: 2.2rem;
+  font-weight: 400;
+  color: var(--burgundy);
+  margin-right: 4px;
+}
+
+.jp-cta:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.jp-feedback {
+  min-height: 28px;
+  text-align: center;
+}
+
+.jp-win {
+  color: #166534;
+  font-weight: 700;
+}
+
+.jp-lose {
+  color: var(--muted);
+}
+
+.jp-rules,
+.jp-history {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+
+.jp-rules h2,
+.jp-history h2 {
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: 1.4rem;
+  font-weight: 400;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.jp-rules ul {
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.jp-history ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.jp-history li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.92rem;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.jp-history li:last-child {
+  border-bottom: none;
+}
+
+.jp-win-tag {
+  color: #166534;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jp-reel.spinning span {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .jp-reel {
+    width: 74px;
+    height: 90px;
+    font-size: 2.6rem;
+  }
+}
