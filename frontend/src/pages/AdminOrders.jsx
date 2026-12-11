@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { fmt } from "../i18nAdmin";
+import { st } from "../i18nPages";
 
 const STATUS_LIST = ["ALL", "PENDING", "PREPARING", "DELIVERED", "IN_CART"];
 
-export default function AdminOrders({ orders, onFilterStatus, currency = "DT" }) {
+export default function AdminOrders({ t, orders, onFilterStatus, currency = "DT" }) {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [search, setSearch] = useState("");
 
@@ -12,25 +14,25 @@ export default function AdminOrders({ orders, onFilterStatus, currency = "DT" })
 
   return (
     <section className="page-container">
-      <span className="eyebrow">ESPACE ADMIN</span>
-      <h1 className="page-title">STATUT DES COMMANDES</h1>
+      <span className="eyebrow">{t.aoEyebrow}</span>
+      <h1 className="page-title">{t.aoTitle}</h1>
       <p className="page-subtitle">
-        Consultez et filtrez en temps réel l&apos;état de toutes les commandes clients.
+        {t.aoSubtitle}
       </p>
 
       <div className="orders-toolbar">
         <div className="tab-pills">
-          {STATUS_LIST.map((st) => (
+          {STATUS_LIST.map((stt) => (
             <button
-              key={st}
+              key={stt}
               type="button"
-              className={`pill-tab ${statusFilter === st ? "active" : ""}`}
+              className={`pill-tab ${statusFilter === stt ? "active" : ""}`}
               onClick={() => {
-                setStatusFilter(st);
-                onFilterStatus(st);
+                setStatusFilter(stt);
+                onFilterStatus(stt);
               }}
             >
-              {st === "ALL" ? "Tous" : st}
+              {stt === "ALL" ? t.aoAll : st(t, stt)}
             </button>
           ))}
         </div>
@@ -38,7 +40,7 @@ export default function AdminOrders({ orders, onFilterStatus, currency = "DT" })
         <input
           type="text"
           className="search-input"
-          placeholder="Rechercher par code (ex: CMD-001)"
+          placeholder={t.search}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -46,16 +48,16 @@ export default function AdminOrders({ orders, onFilterStatus, currency = "DT" })
 
       <div className="pp-card table-wrap">
         {filtered.length === 0 ? (
-          <p className="muted-text">Aucune commande trouvée.</p>
+          <p className="muted-text">{t.aoNone}</p>
         ) : (
           <table className="admin-table">
             <thead>
               <tr>
-                <th>Code</th>
-                <th>Articles</th>
-                <th>Total</th>
-                <th>Dernière MAJ</th>
-                <th>Statut</th>
+                <th>{t.aoCode}</th>
+                <th>{t.aoItems}</th>
+                <th>{t.aoTotal}</th>
+                <th>{t.aoUpdated}</th>
+                <th>{t.aoStatus}</th>
               </tr>
             </thead>
             <tbody>
@@ -70,17 +72,17 @@ export default function AdminOrders({ orders, onFilterStatus, currency = "DT" })
                     <td>
                       <strong>#{ord.orderCode}</strong>
                     </td>
-                    <td>{availableItems.length} article(s)</td>
+                    <td>{fmt(t.aoCount, { n: availableItems.length })}</td>
                     <td>
                       {total.toFixed(2)} {currency}
                     </td>
                     <td>
                       {ord.updatedAt
-                        ? new Date(ord.updatedAt).toLocaleString("fr-FR")
+                        ? new Date(ord.updatedAt).toLocaleString(t.locale)
                         : "-"}
                     </td>
                     <td>
-                      <span className="status-pill">{ord.status}</span>
+                      <span className="status-pill">{st(t, ord.status)}</span>
                     </td>
                   </tr>
                 );

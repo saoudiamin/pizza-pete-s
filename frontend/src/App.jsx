@@ -6,6 +6,9 @@ import "./navbarControls.css";
 import MesCommandes from "./pages/MesCommandes";
 import CartPage from "./pages/CartPage";
 import AdminOrders from "./pages/AdminOrders";
+import AdminCatalogue from "./pages/AdminCatalogue";
+import AdminJackpot from "./pages/AdminJackpot";
+import JackpotPage from "./pages/JackpotPage";
 import MenuPage from "./pages/MenuPage";
 import PizzaDetailsPage from "./pages/PizzaDetailsPage";
 import ComposerPage from "./pages/ComposerPage";
@@ -109,11 +112,16 @@ function AppContent() {
         setAdminOrders(data);
       }
     } catch {
-      setError("Impossible de contacter le serveur (:8080).");
+      setError("errServer");
     }
   };
 
   const fetchCart = async () => {
+    // Le panier est personnel : sans connexion, il reste vide
+    if (!isConnected || !getToken()) {
+      setCart({ items: [], total: 0 });
+      return;
+    }
     try {
       const data = await CartService.getCart(currentUserId);
       setCart(data);
@@ -129,7 +137,7 @@ function AppContent() {
       const res = await fetch(url, { headers: authHeaders() });
       if (res.ok) setAdminOrders(await res.json());
     } catch {
-      setError("Erreur lors du filtrage des commandes.");
+      setError("errFilter");
     }
   };
 
@@ -148,7 +156,7 @@ function AppContent() {
       const updated = await res.json();
       setOrders((prev) => prev.map((o) => (o.orderCode === code ? updated : o)));
     } catch {
-      setError("Erreur lors de la mise à jour des favoris.");
+      setError("errFavorite");
     }
   };
 
@@ -163,7 +171,7 @@ function AppContent() {
       await fetchCart();
       setPage("panier");
     } catch {
-      setError("Erreur lors de l'ajout au panier.");
+      setError("errReorder");
     }
   };
 
@@ -210,15 +218,26 @@ function AppContent() {
           <button type="button" className={`nav-link ${page === "commandes" ? "active" : ""}`} onClick={() => setPage("commandes")}>
             {t.orders}
           </button>
+          <button type="button" className={`nav-link ${page === "jackpot" ? "active" : ""}`} onClick={() => setPage("jackpot")}>
+            {t.jackpot}
+          </button>
           {user?.role === "ADMIN" && (
-            <button type="button" className={`nav-link ${page === "admin" ? "active" : ""}`} onClick={() => setPage("admin")}>
-              {t.admin}
-            </button>
+            <>
+              <button type="button" className={`nav-link ${page === "admin" ? "active" : ""}`} onClick={() => setPage("admin")}>
+                {t.admin}
+              </button>
+              <button type="button" className={`nav-link ${page === "adminCatalogue" ? "active" : ""}`} onClick={() => setPage("adminCatalogue")}>
+                {t.adminCatalogue}
+              </button>
+              <button type="button" className={`nav-link ${page === "adminJackpot" ? "active" : ""}`} onClick={() => setPage("adminJackpot")}>
+                {t.adminJackpot}
+              </button>
+            </>
           )}
         </nav>
 
         <div className="nav-right">
-          <div className="lang-pill-group" role="group" aria-label="Langue">
+          <div className="lang-pill-group" role="group" aria-label={t.langLabel}>
             {["fr", "en", "ar"].map((code) => (
               <button
                 key={code}
@@ -235,8 +254,8 @@ function AppContent() {
             type="button"
             className={`theme-switch ${theme === "dark" ? "dark" : ""}`}
             onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
-            title={theme === "light" ? "Mode sombre" : "Mode clair"}
-            aria-label="Changer de thème"
+            title={theme === "light" ? t.themeDark : t.themeLight}
+            aria-label={t.themeSwitch}
           >
             <span className="theme-switch-icon">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -289,10 +308,11 @@ function AppContent() {
       </header>
 
       <main className="main-content">
-        {error && <p className="feedback-error center-error">{error}</p>}
+        {error && <p className="feedback-error center-error">{t[error] || error}</p>}
 
         {(page === "accueil" || page === "menu") && (
           <MenuPage
+            t={t}
             userId={currentUserId}
             currency={CURRENCY}
             onCartUpdated={fetchCart}
@@ -309,6 +329,7 @@ function AppContent() {
 
         {page === "details" && (
           <PizzaDetailsPage
+            t={t}
             pizzaId={selectedPizzaId}
             currency={CURRENCY}
             onBackToMenu={() => setPage("menu")}
@@ -321,6 +342,7 @@ function AppContent() {
 
         {page === "composer" && (
           <ComposerPage
+            t={t}
             userId={currentUserId}
             currency={CURRENCY}
             initialPizzaId={selectedPizzaId}
@@ -331,6 +353,7 @@ function AppContent() {
 
         {page === "commandes" && (
           <MesCommandes
+            t={t}
             orders={orders}
             isConnected={isConnected}
             onToggleFavorite={handleToggleFavorite}
@@ -342,6 +365,7 @@ function AppContent() {
 
         {page === "profile" && (
           <Profile
+            t={t}
             onConnectClick={() => setPage("login")}
             onAvatarUpdated={setAvatarUrl}
           />
@@ -349,6 +373,7 @@ function AppContent() {
 
         {page === "panier" && (
           <CartPage
+            t={t}
             userId={currentUserId}
             cart={cart}
             isConnected={isConnected}
@@ -364,14 +389,30 @@ function AppContent() {
 
         {page === "admin" && (
           <AdminOrders
+            t={t}
             orders={adminOrders}
             onFilterStatus={fetchAdminByStatus}
             currency={CURRENCY}
           />
         )}
 
+        {page === "adminCatalogue" && user?.role === "ADMIN" && <AdminCatalogue t={t} />}
+
+        {page === "adminJackpot" && user?.role === "ADMIN" && <AdminJackpot t={t} lang={lang} />}
+
+        {page === "jackpot" && (
+          <JackpotPage
+            t={t}
+            isConnected={isConnected}
+            onConnectClick={() => setPage("login")}
+            onCartUpdated={fetchCart}
+            onGoToCart={() => setPage("panier")}
+          />
+        )}
+
         {page === "login" && (
           <Login
+            t={t}
             successMessage={loginNotice}
             onSuccess={(loggedUser) => {
               setLoginNotice("");
@@ -386,6 +427,7 @@ function AppContent() {
 
         {page === "register" && (
           <Register
+            t={t}
             onSuccess={() => {
               setLoginNotice(t.accountCreated);
               setPage("login");

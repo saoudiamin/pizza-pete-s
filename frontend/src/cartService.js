@@ -4,6 +4,9 @@ const API_URL = 'http://localhost:8080/api/cart';
 
 async function request(url, options = {}) {
   const token = getToken();
+  if (!token) {
+    throw new Error('ctLoginFirst');
+  }
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),

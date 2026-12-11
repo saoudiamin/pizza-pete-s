@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getToken } from "../services/api.jsx";
+import { feedbackText } from "../i18nPages";
 import styles from "./Profile.module.css";
 
 const USERS_API = "http://localhost:8080/api/users";
@@ -14,7 +15,7 @@ function DefaultAvatarIcon({ size = 30 }) {
   );
 }
 
-export default function Profile({ onConnectClick, onAvatarUpdated }) {
+export default function Profile({ t, onConnectClick, onAvatarUpdated }) {
   const { user } = useAuth();
 
   const [profile, setProfile] = useState({
@@ -42,7 +43,7 @@ export default function Profile({ onConnectClick, onAvatarUpdated }) {
       headers: { Authorization: `Bearer ${getToken()}` },
     })
       .then((res) => {
-        if (!res.ok) throw new Error("Impossible de charger le profil.");
+        if (!res.ok) throw new Error("pfLoadErr");
         return res.json();
       })
       .then((data) => {
@@ -61,7 +62,7 @@ export default function Profile({ onConnectClick, onAvatarUpdated }) {
         if (onAvatarUpdated) onAvatarUpdated(loaded.avatarUrl);
       })
       .catch((err) => {
-        if (active) setFeedback({ type: "error", text: err.message });
+        if (active) setFeedback({ type: "error", raw: err.message });
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -82,7 +83,7 @@ export default function Profile({ onConnectClick, onAvatarUpdated }) {
     if (!file) return;
 
     if (file.size > 2 * 1024 * 1024) {
-      setFeedback({ type: "error", text: "Image trop lourde (max 2 Mo)." });
+      setFeedback({ type: "error", key: "pfTooBig" });
       return;
     }
 
@@ -121,16 +122,16 @@ export default function Profile({ onConnectClick, onAvatarUpdated }) {
         body: JSON.stringify(formData),
       });
 
-      if (!res.ok) throw new Error("Erreur lors de la mise à jour du profil.");
+      if (!res.ok) throw new Error("pfUpdateErr");
       const updated = await res.json();
 
       setProfile(updated);
       setFormData(updated);
       setIsEditing(false);
       if (onAvatarUpdated) onAvatarUpdated(updated.avatarUrl || "");
-      setFeedback({ type: "ok", text: "Profil mis à jour avec succès !" });
+      setFeedback({ type: "ok", key: "pfUpdated" });
     } catch (err) {
-      setFeedback({ type: "error", text: err.message });
+      setFeedback({ type: "error", raw: err.message });
     } finally {
       setSaving(false);
     }
@@ -140,8 +141,8 @@ export default function Profile({ onConnectClick, onAvatarUpdated }) {
     return (
       <main className={styles.profilePage}>
         <div className={styles.profileHeader}>
-          <h1>Mon profil</h1>
-          <p>Veuillez vous connecter pour consulter votre profil.</p>
+          <h1>{t.pfTitle}</h1>
+          <p>{t.pfNeedLogin}</p>
           {onConnectClick && (
             <button
               type="button"
@@ -149,7 +150,7 @@ export default function Profile({ onConnectClick, onAvatarUpdated }) {
               style={{ marginTop: "16px" }}
               onClick={onConnectClick}
             >
-              SE CONNECTER
+              {t.pfLogin}
             </button>
           )}
         </div>
@@ -160,8 +161,8 @@ export default function Profile({ onConnectClick, onAvatarUpdated }) {
   return (
     <main className={styles.profilePage}>
       <div className={styles.profileHeader}>
-        <h1>Mon profil</h1>
-        <p>Consultez et gérez vos informations personnelles.</p>
+        <h1>{t.pfTitle}</h1>
+        <p>{t.pfSubtitle}</p>
       </div>
 
       {feedback && (
@@ -169,12 +170,12 @@ export default function Profile({ onConnectClick, onAvatarUpdated }) {
           className={feedback.type === "ok" ? "feedback-success" : "feedback-error"}
           style={{ maxWidth: "1250px", margin: "0 auto 20px" }}
         >
-          {feedback.text}
+          {feedbackText(t, feedback)}
         </p>
       )}
 
       {loading ? (
-        <p style={{ maxWidth: "1250px", margin: "0 auto" }}>Chargement du profil...</p>
+        <p style={{ maxWidth: "1250px", margin: "0 auto" }}>{t.pfLoading}</p>
       ) : (
         <div className={styles.profileGrid}>
           {/* CARTE RÉSUMÉ */}
@@ -208,17 +209,17 @@ export default function Profile({ onConnectClick, onAvatarUpdated }) {
             </div>
 
             <div className="profile-info">
-              <p><strong>Prénom</strong><span>{profile.prenom || "—"}</span></p>
-              <p><strong>Nom</strong><span>{profile.nom || "—"}</span></p>
-              <p><strong>Email</strong><span>{profile.email || "—"}</span></p>
-              <p><strong>Téléphone</strong><span>{profile.telephone || "—"}</span></p>
-              <p><strong>Adresse</strong><span>{profile.adresse || "—"}</span></p>
-              <p><strong>Ville</strong><span>{profile.ville || "—"}</span></p>
+              <p><strong>{t.pfFirst}</strong><span>{profile.prenom || "—"}</span></p>
+              <p><strong>{t.pfLast}</strong><span>{profile.nom || "—"}</span></p>
+              <p><strong>{t.pfEmail}</strong><span>{profile.email || "—"}</span></p>
+              <p><strong>{t.pfPhone}</strong><span>{profile.telephone || "—"}</span></p>
+              <p><strong>{t.pfAddress}</strong><span>{profile.adresse || "—"}</span></p>
+              <p><strong>{t.pfCity}</strong><span>{profile.ville || "—"}</span></p>
             </div>
 
             {!isEditing && (
               <button type="button" onClick={handleEdit}>
-                MODIFIER MON PROFIL
+                {t.pfEdit}
               </button>
             )}
           </div>
@@ -226,7 +227,7 @@ export default function Profile({ onConnectClick, onAvatarUpdated }) {
           {/* CARTE FORMULAIRE */}
           {isEditing && (
             <div className="profile-form">
-              <h2>Modifier mes informations</h2>
+              <h2>{t.pfEditTitle}</h2>
               <form onSubmit={handleSubmit}>
                 <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: "16px", marginBottom: "8px" }}>
                   <div
@@ -244,55 +245,55 @@ export default function Profile({ onConnectClick, onAvatarUpdated }) {
                     }}
                   >
                     {formData.avatarUrl ? (
-                      <img src={formData.avatarUrl} alt="Aperçu" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                      <img src={formData.avatarUrl} alt={t.pfPreview} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     ) : (
                       <DefaultAvatarIcon size={28} />
                     )}
                   </div>
                   <div style={{ flex: 1 }}>
-                    <label style={{ display: "block", marginBottom: "6px" }}>Photo de profil</label>
+                    <label style={{ display: "block", marginBottom: "6px" }}>{t.pfPhoto}</label>
                     <input type="file" accept="image/*" onChange={handlePhotoChange} />
                   </div>
                 </div>
 
                 <div>
-                  <label>Prénom</label>
+                  <label>{t.pfFirst}</label>
                   <input type="text" name="prenom" value={formData.prenom} onChange={handleChange} required />
                 </div>
 
                 <div>
-                  <label>Nom</label>
+                  <label>{t.pfLast}</label>
                   <input type="text" name="nom" value={formData.nom} onChange={handleChange} required />
                 </div>
 
                 <div>
-                  <label>Email</label>
+                  <label>{t.pfEmail}</label>
                   <input type="email" name="email" value={formData.email} onChange={handleChange} required />
                 </div>
 
                 <div>
-                  <label>Téléphone</label>
+                  <label>{t.pfPhone}</label>
                   <input type="tel" name="telephone" value={formData.telephone} onChange={handleChange} />
                 </div>
 
                 <input
                   type="text"
                   name="adresse"
-                  placeholder="Adresse"
+                  placeholder={t.pfAddress}
                   value={formData.adresse}
                   onChange={handleChange}
                 />
 
                 <div>
-                  <label>Ville</label>
+                  <label>{t.pfCity}</label>
                   <input type="text" name="ville" value={formData.ville} onChange={handleChange} />
                 </div>
 
                 <button type="submit" disabled={saving}>
-                  {saving ? "ENREGISTREMENT..." : "ENREGISTRER"}
+                  {saving ? t.pfSaving : t.pfSave}
                 </button>
                 <button type="button" onClick={handleCancel}>
-                  ANNULER
+                  {t.pfCancel}
                 </button>
               </form>
             </div>

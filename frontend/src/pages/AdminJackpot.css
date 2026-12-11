@@ -1,0 +1,81 @@
+.aj-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 22px;
+}
+
+.aj-card h2 {
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.aj-hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.aj-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.aj-row input[type="text"] {
+  flex: 1;
+  min-width: 220px;
+}
+
+.aj-row input,
+.aj-add input {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.aj-row input[type="number"] {
+  width: 110px;
+}
+
+.aj-row input:focus,
+.aj-add input:focus {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 1px;
+}
+
+.aj-row .btn-burgundy:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.aj-add {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.aj-add input {
+  width: 84px;
+  padding: 8px 10px;
+}
+
+.aj-plus {
+  color: #166534;
+  font-weight: 700;
+}
+
+.aj-minus {
+  color: #b91c1c;
+  font-weight: 700;
+}

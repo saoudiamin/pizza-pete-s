@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import CartService from "../cartService";
+import { fmt } from "../i18nAdmin";
+import { nm, feedbackText } from "../i18nPages";
 
 const API_BASE = "http://localhost:8080/api";
 const FALLBACK_PIZZA_IMG = "/images/pizza/margherita.png";
 
 export default function ComposerPage({
+  t,
   userId = 1,
   currency = "DT",
   initialPizzaId = null,
@@ -40,9 +43,7 @@ export default function ComposerPage({
             : pz[0]?.id || null;
         setSelectedPizzaId(startId);
       })
-      .catch(() =>
-        setFeedback({ type: "error", text: "Erreur de chargement des données." })
-      )
+      .catch(() => setFeedback({ type: "error", key: "cpLoadErr" }))
       .finally(() => setLoading(false));
   }, [initialPizzaId]);
 
@@ -98,7 +99,7 @@ export default function ComposerPage({
     if (!pizzas.length) return;
     const randomPizza = pizzas[Math.floor(Math.random() * pizzas.length)];
     setSelectedPizzaId(randomPizza.id);
-    setFeedback({ type: "ok", text: `✨ Surprise : ${randomPizza.name} !` });
+    setFeedback({ type: "ok", key: "cpSurprise", vars: { name: nm(t, randomPizza.name) } });
   };
 
   const selectedSize = details?.sizes?.find((s) => s.id === selectedSizeId);
@@ -111,8 +112,8 @@ export default function ComposerPage({
     const supp = Number(selectedDough?.supplement ?? 0);
 
     const extraToppingsPrice = addedToppingIds.reduce((sum, id) => {
-      const t = uniqueToppings.find((item) => item.id === id);
-      return sum + Number(t?.price || 0);
+      const tp = uniqueToppings.find((item) => item.id === id);
+      return sum + Number(tp?.price || 0);
     }, 0);
 
     return Number((base * coef + supp + extraToppingsPrice).toFixed(2));
@@ -122,18 +123,18 @@ export default function ComposerPage({
 
   const compositionSummary = useMemo(() => {
     const parts = [];
-    if (selectedSize) parts.push(selectedSize.name);
-    if (selectedDough) parts.push(selectedDough.name);
+    if (selectedSize) parts.push(nm(t, selectedSize.name));
+    if (selectedDough) parts.push(nm(t, selectedDough.name));
     addedToppingIds.forEach((id) => {
-      const t = uniqueToppings.find((x) => x.id === id);
-      if (t) parts.push(`+ ${t.name}`);
+      const tp = uniqueToppings.find((x) => x.id === id);
+      if (tp) parts.push(`+ ${nm(t, tp.name)}`);
     });
     removedToppingIds.forEach((id) => {
-      const t = uniqueToppings.find((x) => x.id === id);
-      if (t) parts.push(`Sans ${t.name}`);
+      const tp = uniqueToppings.find((x) => x.id === id);
+      if (tp) parts.push(fmt(t.cpWithout, { name: nm(t, tp.name) }));
     });
     return parts.join(" · ");
-  }, [selectedSize, selectedDough, addedToppingIds, removedToppingIds, uniqueToppings]);
+  }, [t, selectedSize, selectedDough, addedToppingIds, removedToppingIds, uniqueToppings]);
 
   const getPizzaImage = (pizza) => {
     if (pizza?.imageUrl) return pizza.imageUrl;
@@ -180,13 +181,11 @@ export default function ComposerPage({
       if (onCartUpdated) await onCartUpdated();
       setFeedback({
         type: "ok",
-        text: `✔ Ajouté au panier : ${quantity} × ${details.name} (${totalPrice.toFixed(2)} ${currency})`,
+        key: "cpAdded",
+        vars: { q: quantity, name: nm(t, details.name), total: totalPrice.toFixed(2), cur: currency },
       });
     } catch (e) {
-      setFeedback({
-        type: "error",
-        text: e.message || "Erreur lors de l'ajout au panier.",
-      });
+      setFeedback({ type: "error", raw: e.message || "mnAddFail" });
     } finally {
       setSubmitting(false);
     }
@@ -195,7 +194,7 @@ export default function ComposerPage({
   if (loading) {
     return (
       <section className="comp-wrapper">
-        <p className="muted-text">Chargement du compositeur...</p>
+        <p className="muted-text">{t.cpLoading}</p>
       </section>
     );
   }
@@ -204,11 +203,10 @@ export default function ComposerPage({
     <section className="comp-wrapper">
       <div className="comp-head">
         <div>
-          <span className="eyebrow">NEW ORDER</span>
-          <h1 className="page-title">COMPOSEZ VOTRE PIZZA</h1>
+          <span className="eyebrow">{t.cpEyebrow}</span>
+          <h1 className="page-title">{t.cpTitle}</h1>
           <p className="page-subtitle">
-            Une base, une taille, un type de pâte, des garnitures : le prix se met
-            à jour au fur et à mesure.
+            {t.cpSubtitle}
           </p>
         </div>
         <div className="comp-head-actions">
@@ -217,10 +215,10 @@ export default function ComposerPage({
             className="btn-outline"
             onClick={handleSurpriseMe}
           >
-            ✨ SURPRISE ME
+            {t.cpSurpriseBtn}
           </button>
           <button type="button" className="btn-outline" onClick={onGoToCart}>
-            🛍️ MON PANIER
+            {t.cpMyCart}
           </button>
         </div>
       </div>
@@ -231,7 +229,7 @@ export default function ComposerPage({
             feedback.type === "ok" ? "feedback-success" : "feedback-error"
           }
         >
-          {feedback.text}
+          {feedbackText(t, feedback)}
         </p>
       )}
 
@@ -240,7 +238,7 @@ export default function ComposerPage({
           {/* 1. BASE */}
           <div className="comp-section-card">
             <div className="comp-section-head">
-              <h2 className="comp-section-title">BASE</h2>
+              <h2 className="comp-section-title">{t.cpBase}</h2>
             </div>
             <div className="base-grid">
               {pizzas.map((p) => (
@@ -255,10 +253,10 @@ export default function ComposerPage({
                     onError={(e) => {
                       e.currentTarget.src = FALLBACK_PIZZA_IMG;
                     }}
-                    alt={p.name}
+                    alt={nm(t, p.name)}
                     className="base-thumb"
                   />
-                  <span className="base-name">{p.name}</span>
+                  <span className="base-name">{nm(t, p.name)}</span>
                 </button>
               ))}
             </div>
@@ -269,9 +267,9 @@ export default function ComposerPage({
               {/* 2. TAILLE */}
               <div className="comp-section-card">
                 <div className="comp-section-head">
-                  <h2 className="comp-section-title">TAILLE</h2>
+                  <h2 className="comp-section-title">{t.cpSize}</h2>
                   <span className="comp-section-hint">
-                    Une seule taille par pizza
+                    {t.cpSizeHint}
                   </span>
                 </div>
                 <div className="choice-grid">
@@ -282,9 +280,9 @@ export default function ComposerPage({
                       className={`choice-card ${selectedSizeId === s.id ? "selected" : ""}`}
                       onClick={() => setSelectedSizeId(s.id)}
                     >
-                      <div className="choice-title">{s.name}</div>
+                      <div className="choice-title">{nm(t, s.name)}</div>
                       <div className="choice-sub">
-                        {s.diameterCm ? `Ø ${s.diameterCm} CM` : `×${s.coefficient}`}
+                        {s.diameterCm ? `Ø ${s.diameterCm} ${t.cm.toUpperCase()}` : `×${s.coefficient}`}
                       </div>
                     </button>
                   ))}
@@ -294,9 +292,9 @@ export default function ComposerPage({
               {/* 3. TYPE DE PÂTE */}
               <div className="comp-section-card">
                 <div className="comp-section-head">
-                  <h2 className="comp-section-title">TYPE DE PÂTE</h2>
+                  <h2 className="comp-section-title">{t.cpDough}</h2>
                   <span className="comp-section-hint">
-                    Selon la disponibilité
+                    {t.cpDoughHint}
                   </span>
                 </div>
                 <div className="choice-grid">
@@ -307,9 +305,9 @@ export default function ComposerPage({
                       className={`choice-card ${selectedDoughId === d.id ? "selected" : ""}`}
                       onClick={() => setSelectedDoughId(d.id)}
                     >
-                      <div className="choice-title">{d.name}</div>
+                      <div className="choice-title">{nm(t, d.name)}</div>
                       <div className="choice-sub">
-                        {d.description || "ARTISANALE"}
+                        {nm(t, d.description) || t.cpArtisan}
                       </div>
                       {Number(d.supplement) > 0 && (
                         <div className="choice-price">
@@ -324,42 +322,42 @@ export default function ComposerPage({
               {/* 4. GARNITURES */}
               <div className="comp-section-card">
                 <div className="comp-section-head">
-                  <h2 className="comp-section-title">GARNITURES</h2>
+                  <h2 className="comp-section-title">{t.cpToppings}</h2>
                   <span className="comp-section-hint">
-                    Cliquez pour ajouter ou retirer
+                    {t.cpToppingsHint}
                   </span>
                 </div>
                 <div className="toppings-grid">
-                  {uniqueToppings.map((t) => {
-                    const isBase = baseRecipeIds.has(t.id);
-                    const isRemoved = removedToppingIds.includes(t.id);
-                    const isAdded = addedToppingIds.includes(t.id);
+                  {uniqueToppings.map((tp) => {
+                    const isBase = baseRecipeIds.has(tp.id);
+                    const isRemoved = removedToppingIds.includes(tp.id);
+                    const isAdded = addedToppingIds.includes(tp.id);
                     const isActive = (isBase && !isRemoved) || isAdded;
 
                     return (
                       <button
-                        key={t.id}
+                        key={tp.id}
                         type="button"
                         className={`topping-card ${isActive ? "active" : ""} ${
                           isRemoved ? "removed" : ""
                         }`}
-                        onClick={() => toggleTopping(t.id)}
+                        onClick={() => toggleTopping(tp.id)}
                       >
                         <img
-                          src={getToppingImage(t.name)}
+                          src={getToppingImage(tp.name)}
                           onError={(e) => {
                             e.currentTarget.style.display = "none";
                           }}
-                          alt={t.name}
+                          alt={nm(t, tp.name)}
                           className="topping-img"
                         />
-                        <span className="base-name">{t.name}</span>
+                        <span className="base-name">{nm(t, tp.name)}</span>
                         <span className="topping-badge">
                           {isBase
                             ? isRemoved
-                              ? "Retiré"
-                              : "Inclus"
-                            : `+${Number(t.price).toFixed(2)} ${currency}`}
+                              ? t.cpRemoved
+                              : t.cpIncluded
+                            : `+${Number(tp.price).toFixed(2)} ${currency}`}
                         </span>
                       </button>
                     );
@@ -379,12 +377,12 @@ export default function ComposerPage({
                 onError={(e) => {
                   e.currentTarget.src = FALLBACK_PIZZA_IMG;
                 }}
-                alt={details.name}
+                alt={nm(t, details.name)}
               />
             </div>
 
             <div className="summary-body">
-              <h2 className="summary-title">{details.name}</h2>
+              <h2 className="summary-title">{nm(t, details.name)}</h2>
               <p className="summary-desc">{compositionSummary}</p>
 
               <div className="summary-row">
@@ -405,7 +403,7 @@ export default function ComposerPage({
                 </div>
 
                 <div className="summary-total-block">
-                  <span className="summary-total-label">TOTAL</span>
+                  <span className="summary-total-label">{t.cpTotal}</span>
                   <span className="summary-total-value">
                     {totalPrice.toFixed(2)} {currency}
                   </span>
@@ -418,11 +416,11 @@ export default function ComposerPage({
                 disabled={submitting}
                 onClick={handleAddToCart}
               >
-                🛍️ {submitting ? "AJOUT..." : "AJOUTER AU PANIER"}
+                🛍️ {submitting ? t.cpAdding : t.cpAddCart}
               </button>
 
               <p className="summary-note">
-                Le prix total du panier se recalcule automatiquement à chaque ajout.
+                {t.cpNote}
               </p>
             </div>
           </aside>

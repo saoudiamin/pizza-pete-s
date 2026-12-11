@@ -43,9 +43,9 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/pizzas/**", "/api/toppings/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/cart/*/checkout").authenticated()
-                        .requestMatchers("/api/cart/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/pizzas/**", "/api/toppings/**",
+                                "/api/sizes/**", "/api/doughs/**").permitAll()
+                        .requestMatchers("/api/cart/**").authenticated()
                         .requestMatchers("/api/orders/**").authenticated()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()

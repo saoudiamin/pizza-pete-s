@@ -35,6 +35,10 @@ public class Pizza {
     @Column(nullable = false)
     private boolean available = true;
 
+    // Suppression douce : la pizza disparaît du catalogue mais l'historique est conservé
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean deleted = false;
+
     @ManyToMany
     @JoinTable(
             name = "pizza_toppings",

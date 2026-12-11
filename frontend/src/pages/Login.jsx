@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import "./Login.css";
 
-export default function Login({ onSuccess, onGoToRegister, successMessage }) {
+export default function Login({ t, onSuccess, onGoToRegister, successMessage }) {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,12 +16,12 @@ export default function Login({ onSuccess, onGoToRegister, successMessage }) {
 
     const newError = {};
     if (!email.trim()) {
-      newError.email = "Veuillez introduire votre email";
+      newError.email = t.lgEmailMissing;
     } else if (!/\S+@\S+\.\S+/.test(email)) {
-      newError.email = "Email invalide";
+      newError.email = t.lgEmailInvalid;
     }
     if (!password) {
-      newError.password = "Veuillez introduire votre mot de passe";
+      newError.password = t.lgPwdMissing;
     }
 
     setError(newError);
@@ -41,14 +41,14 @@ export default function Login({ onSuccess, onGoToRegister, successMessage }) {
   return (
     <main className="auth-page">
       <form className="auth-card" onSubmit={handleSubmit} noValidate>
-        <h1>Connexion</h1>
+        <h1>{t.lgTitle}</h1>
         {successMessage && (
           <p className="auth-success" role="status">
             {successMessage}
           </p>
         )}
 
-        <label htmlFor="email">Email :</label>
+        <label htmlFor="email">{t.lgEmail}</label>
         <input
           type="email"
           id="email"
@@ -58,7 +58,7 @@ export default function Login({ onSuccess, onGoToRegister, successMessage }) {
         />
         {error.email && <p className="error">{error.email}</p>}
 
-        <label htmlFor="password">Mot de passe :</label>
+        <label htmlFor="password">{t.lgPwd}</label>
         <input
           type="password"
           id="password"
@@ -71,13 +71,13 @@ export default function Login({ onSuccess, onGoToRegister, successMessage }) {
         {serverError && <p className="error" role="alert">{serverError}</p>}
 
         <button type="submit" className="auth-submit" disabled={loading}>
-          {loading ? "Connexion…" : "Se connecter"}
+          {loading ? t.lgBusy : t.lgSubmit}
         </button>
 
         <p className="muted center">
-          Pas de compte ?{" "}
+          {t.lgNoAccount}{" "}
           <button type="button" className="auth-link-btn" onClick={onGoToRegister}>
-            Créer un compte
+            {t.lgCreate}
           </button>
         </p>
       </form>

@@ -51,4 +51,8 @@ public class Order {
     private String customerPhone;
     private String notes;
     private Integer reorderCount = 0;
+
+    // Tokens de Jackpot crédités pour cette commande (remis à 0 s'ils sont retirés après annulation)
+    @Column(name = "jackpot_tokens_earned", nullable = false, columnDefinition = "integer not null default 0")
+    private int jackpotTokensEarned = 0;
 }

@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import CartService from "../cartService";
+import { nm, errText, feedbackText } from "../i18nPages";
 
 const PIZZAS_URL = "http://localhost:8080/api/pizzas";
 const FALLBACK_PIZZA_IMG = "/images/pizza/margherita.png";
 
+
 export default function MenuPage({
+  t,
   userId = 1,
   currency = "DT",
   onSelectPizzaDetails,
@@ -15,16 +18,16 @@ export default function MenuPage({
   const [loading, setLoading] = useState(true);
   const [addingId, setAddingId] = useState(null);
   const [feedback, setFeedback] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     fetch(PIZZAS_URL)
       .then((res) => {
-        if (!res.ok) throw new Error(`Erreur serveur (${res.status})`);
+        if (!res.ok) throw new Error(`mnServer:${res.status}`);
         return res.json();
       })
       .then(setPizzas)
-      .catch((e) => setError(e.message || "Impossible de charger le menu."))
+      .catch((e) => setError(e.message || "mnLoadFail"))
       .finally(() => setLoading(false));
   }, []);
 
@@ -45,7 +48,7 @@ export default function MenuPage({
     setFeedback(null);
     try {
       const res = await fetch(`${PIZZAS_URL}/${pizza.id}`);
-      if (!res.ok) throw new Error("Impossible de récupérer les options.");
+      if (!res.ok) throw new Error("mnOptionsFail");
       const details = await res.json();
 
       const defaultSize =
@@ -54,7 +57,7 @@ export default function MenuPage({
       const defaultDough = details.doughs?.[0];
 
       if (!defaultSize || !defaultDough) {
-        throw new Error("Taille ou pâte par défaut manquante.");
+        throw new Error("mnNoDefault");
       }
 
       await CartService.addToCart({
@@ -67,15 +70,9 @@ export default function MenuPage({
       });
 
       if (onCartUpdated) await onCartUpdated();
-      setFeedback({
-        type: "ok",
-        text: `✔ ${pizza.name} ajoutée au panier !`,
-      });
+      setFeedback({ type: "ok", key: "mnAdded", vars: { name: nm(t, pizza.name) } });
     } catch (e) {
-      setFeedback({
-        type: "error",
-        text: e.message || "Erreur lors de l'ajout au panier.",
-      });
+      setFeedback({ type: "error", raw: e.message || "mnAddFail" });
     } finally {
       setAddingId(null);
     }
@@ -84,7 +81,7 @@ export default function MenuPage({
   if (loading) {
     return (
       <section className="comp-wrapper">
-        <p className="muted-text">Chargement du menu...</p>
+        <p className="muted-text">{t.mnLoading}</p>
       </section>
     );
   }
@@ -92,18 +89,17 @@ export default function MenuPage({
   if (error) {
     return (
       <section className="comp-wrapper">
-        <p className="feedback-error">{error}</p>
+        <p className="feedback-error">{errText(t, error)}</p>
       </section>
     );
   }
 
   return (
     <section className="comp-wrapper">
-      <span className="eyebrow">NOTRE CARTE</span>
-      <h1 className="page-title">NOTRE MENU</h1>
+      <span className="eyebrow">{t.mnEyebrow}</span>
+      <h1 className="page-title">{t.mnTitle}</h1>
       <p className="page-subtitle">
-        Cliquez sur une pizza pour l&apos;ajouter directement au panier, ou
-        choisissez Détails / Personnaliser.
+        {t.mnSubtitle}
       </p>
 
       {feedback && (
@@ -112,7 +108,7 @@ export default function MenuPage({
             feedback.type === "ok" ? "feedback-success" : "feedback-error"
           }
         >
-          {feedback.text}
+          {feedbackText(t, feedback)}
         </p>
       )}
 
@@ -122,17 +118,17 @@ export default function MenuPage({
             <div
               className="menu-pizza-hero menu-pizza-clickable"
               onClick={() => handleQuickAdd(p)}
-              title="Cliquer pour ajouter au panier"
+              title={t.mnClickAdd}
             >
               <img
                 src={getPizzaImage(p)}
                 onError={(e) => {
                   e.currentTarget.src = FALLBACK_PIZZA_IMG;
                 }}
-                alt={p.name}
+                alt={nm(t, p.name)}
               />
               <span className="quick-add-badge">
-                {addingId === p.id ? "Ajout..." : "+ Ajouter au panier"}
+                {addingId === p.id ? t.mnAdding : t.mnAddBadge}
               </span>
             </div>
 
@@ -140,14 +136,14 @@ export default function MenuPage({
               <div>
                 <div className="order-card-top">
                   <h3 className="summary-title" style={{ fontSize: "1.15rem" }}>
-                    {p.name}
+                    {nm(t, p.name)}
                   </h3>
                   <span className="order-total">
                     {Number(p.basePrice || 0).toFixed(2)} {currency}
                   </span>
                 </div>
                 <p className="summary-desc">
-                  {p.description || "Pizza artisanale Pizza Pete's."}
+                  {nm(t, p.description) || t.mnDefaultDesc}
                 </p>
               </div>
 
@@ -157,7 +153,7 @@ export default function MenuPage({
                   className="btn-outline"
                   onClick={() => onSelectPizzaDetails(p.id)}
                 >
-                  DÉTAILS
+                  {t.mnDetails}
                 </button>
                 <button
                   type="button"
@@ -165,7 +161,7 @@ export default function MenuPage({
                   style={{ padding: "9px 16px" }}
                   onClick={() => onCustomizePizza(p.id)}
                 >
-                  PERSONNALISER
+                  {t.mnCustomize}
                 </button>
               </div>
             </div>

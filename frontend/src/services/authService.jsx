@@ -45,7 +45,7 @@ export async function login(email, password) {
 }
 
 /**
- * POST /auth/register (route à créer côté Spring Boot : US création de compte)
+ * POST /auth/register (US01 : création de compte, rôle CLIENT)
  * Corps : { prenom, nom, telephone, email, password }
  */
 export async function register(form) {

@@ -5,10 +5,13 @@ import com.pizzapetes.backend.dto.OrderResponse;
 import com.pizzapetes.backend.dto.OrderStatusResponse;
 import com.pizzapetes.backend.entities.CartItem;
 import com.pizzapetes.backend.entities.OrderStatus;
+import com.pizzapetes.backend.entities.Role;
 import com.pizzapetes.backend.entities.User;
 import com.pizzapetes.backend.services.OrderService;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -31,37 +34,53 @@ public class OrderController {
     }
 
     @GetMapping("/{code}/status")
-    public OrderStatusResponse getStatus(@PathVariable String code) {
-        return orderService.getOrderStatus(code);
+    public OrderStatusResponse getStatus(@PathVariable String code, @AuthenticationPrincipal User currentUser) {
+        return orderService.getOrderStatus(code, currentUser);
     }
 
     @GetMapping("/{code}/items")
-    public List<OrderItemResponse> getItems(@PathVariable String code) {
-        return orderService.getOrderItems(code);
+    public List<OrderItemResponse> getItems(@PathVariable String code, @AuthenticationPrincipal User currentUser) {
+        return orderService.getOrderItems(code, currentUser);
     }
 
     @PatchMapping("/{code}/favorite")
-    public OrderResponse toggleFavorite(@PathVariable String code) {
-        return orderService.toggleFavorite(code);
+    public OrderResponse toggleFavorite(@PathVariable String code, @AuthenticationPrincipal User currentUser) {
+        return orderService.toggleFavorite(code, currentUser);
     }
 
     @PostMapping("/{code}/reorder")
-    public List<CartItem> reorder(@PathVariable String code) {
-        return orderService.reorder(code);
+    public List<CartItem> reorder(@PathVariable String code, @AuthenticationPrincipal User currentUser) {
+        return orderService.reorder(code, currentUser);
     }
 
+    // Annulation par le client (commande en attente) ou par un administrateur
+    @PatchMapping("/{code}/cancel")
+    public OrderResponse cancel(@PathVariable String code, @AuthenticationPrincipal User currentUser) {
+        return orderService.changeStatus(code, OrderStatus.CANCELLED, currentUser);
+    }
+
+    // Ancien panier global (table cart_items) : réservé à l'administrateur
     @GetMapping("/cart")
-    public List<CartItem> getCart() {
+    public List<CartItem> getCart(@AuthenticationPrincipal User currentUser) {
+        requireAdmin(currentUser);
         return orderService.getCart();
     }
 
     @DeleteMapping("/cart")
-    public void clearCart() {
+    public void clearCart(@AuthenticationPrincipal User currentUser) {
+        requireAdmin(currentUser);
         orderService.clearCart();
     }
 
     @DeleteMapping("/cart/{id}")
-    public void removeCartItem(@PathVariable Long id) {
+    public void removeCartItem(@PathVariable Long id, @AuthenticationPrincipal User currentUser) {
+        requireAdmin(currentUser);
         orderService.removeCartItem(id);
+    }
+
+    private void requireAdmin(User user) {
+        if (user == null || user.getRole() != Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Réservé à l'administrateur");
+        }
     }
 }

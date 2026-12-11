@@ -36,6 +36,10 @@ public class User implements UserDetails {
 
     private boolean active = true;
 
+    // Tokens du Jackpot (achetés à la caisse ou gagnés à l'achat)
+    @Column(name = "jackpot_tokens", nullable = false, columnDefinition = "integer not null default 0")
+    private int jackpotTokens = 0;
+
     @Enumerated(EnumType.STRING)
     private Role role = Role.CLIENT;
 
@@ -92,6 +96,9 @@ public class User implements UserDetails {
 
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+
+    public int getJackpotTokens() { return jackpotTokens; }
+    public void setJackpotTokens(int jackpotTokens) { this.jackpotTokens = jackpotTokens; }
 
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }

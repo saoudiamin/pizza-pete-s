@@ -33,6 +33,13 @@ body,
   -webkit-font-smoothing: antialiased;
 }
 
+/* Arabe : le texte s'aligne à droite (la règle ci-dessus force la gauche) */
+html[dir="rtl"],
+html[dir="rtl"] body,
+html[dir="rtl"] #root {
+  text-align: right;
+}
+
 .app-shell {
   min-height: 100vh;
   display: flex;

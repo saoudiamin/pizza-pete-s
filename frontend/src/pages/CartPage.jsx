@@ -2,9 +2,12 @@ import React, { useEffect, useState } from 'react';
 import CartService from '../cartService';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getToken } from '../services/api.jsx';
+import { fmt } from '../i18nAdmin';
+import { nm, errText } from '../i18nPages';
 import './CartPage.css';
 
 export default function CartPage({
+  t,
   userId,
   cart,
   isConnected,
@@ -44,7 +47,7 @@ export default function CartPage({
       }
       await onCartUpdated?.();
     } catch (err) {
-      alert(err.message || 'Erreur lors de la mise à jour de la quantité');
+      alert(errText(t, err.message) || t.ctUpdateErr);
     }
   };
 
@@ -53,13 +56,13 @@ export default function CartPage({
       await CartService.removeItem(userId, itemId);
       await onCartUpdated?.();
     } catch (err) {
-      alert(err.message || 'Erreur lors de la suppression de l’article');
+      alert(errText(t, err.message) || t.ctRemoveErr);
     }
   };
 
   const handleNameChange = (e) => {
     const value = e.target.value;
-    if (/^[a-zA-ZÀ-ÿ\s'-]*$/.test(value)) {
+    if (/^[\p{L}\s'-]*$/u.test(value)) {
       setCustomerName(value);
       setFormError('');
     }
@@ -76,21 +79,21 @@ export default function CartPage({
     if (items.length === 0) return;
 
     if (!isLoggedIn) {
-      setFormError('Vous devez être connecté pour valider une commande.');
+      setFormError(t.ctNeedLogin);
       onRequireLogin?.();
       return;
     }
 
     const trimmedName = customerName.trim().replace(/\s+/g, ' ');
-    const fullNameRegex = /^[a-zA-ZÀ-ÿ'-]+(?:\s+[a-zA-ZÀ-ÿ'-]+)+$/;
+    const fullNameRegex = /^[\p{L}'-]+(?:\s+[\p{L}'-]+)+$/u;
 
     if (!fullNameRegex.test(trimmedName)) {
-      setFormError('Le nom et le prénom sont obligatoires (lettres uniquement, séparés par un espace).');
+      setFormError(t.ctNameReq);
       return;
     }
 
     if (!/^\d{8}$/.test(customerPhone)) {
-      setFormError('Le numéro de téléphone doit contenir exactement 8 chiffres.');
+      setFormError(t.ctPhoneReq);
       return;
     }
 
@@ -106,7 +109,7 @@ export default function CartPage({
       await onCartUpdated?.();
       onOrderConfirmed?.(order);
     } catch (err) {
-      alert(err.message || 'Erreur lors de la validation de la commande');
+      alert(errText(t, err.message) || t.ctCheckoutErr);
     } finally {
       setSubmitting(false);
     }
@@ -115,20 +118,20 @@ export default function CartPage({
   return (
     <div className="cart-wrapper">
       <div className="page-header">
-        <h1>VOTRE COMMANDE</h1>
-        <p>Vérifiez vos pizzas avant de valider le retrait en boutique.</p>
+        <h1>{t.ctTitle}</h1>
+        <p>{t.ctSubtitle}</p>
       </div>
 
       {items.length === 0 ? (
         <div className="empty-cart-card">
-          <p>Votre panier est actuellement vide.</p>
+          <p>{t.ctEmpty}</p>
           <button
             type="button"
             className="btn-primary"
             style={{ marginTop: '14px' }}
             onClick={onBackToComposer}
           >
-            COMPOSER UNE PIZZA
+            {t.ctCompose}
           </button>
         </div>
       ) : (
@@ -137,8 +140,8 @@ export default function CartPage({
             {items.map((item) => (
               <div key={item.id} className="cart-item-card">
                 <div className="cart-item-info">
-                  <h3>{item.productName}</h3>
-                  <p>Prix unitaire : {Number(item.unitPrice).toFixed(2)} DT</p>
+                  <h3>{nm(t, item.productName)}</h3>
+                  <p>{fmt(t.ctUnitPrice, { p: Number(item.unitPrice).toFixed(2) })}</p>
                 </div>
 
                 <div className="cart-item-controls">
@@ -166,7 +169,7 @@ export default function CartPage({
                     type="button"
                     className="btn-delete"
                     onClick={() => handleRemove(item.id)}
-                    title="Supprimer"
+                    title={t.ctDelete}
                   >
                     🗑️
                   </button>
@@ -176,7 +179,7 @@ export default function CartPage({
           </div>
 
           <form className="checkout-card" onSubmit={handleCheckout} noValidate>
-            <h3>MODE DE RÉCUPÉRATION</h3>
+            <h3>{t.ctPickupTitle}</h3>
             <div
               style={{
                 background: '#f7ecee',
@@ -188,7 +191,7 @@ export default function CartPage({
                 fontWeight: '700',
               }}
             >
-              🏪 Retrait sur place (prêt en ~15–20 min)
+              {t.ctPickup}
             </div>
 
             {!isLoggedIn ? (
@@ -203,12 +206,12 @@ export default function CartPage({
                   marginBottom: '16px',
                 }}
               >
-                🔒 Vous devez vous connecter à votre compte pour valider votre commande.
+                {t.ctLoginBox}
               </div>
             ) : (
               <>
                 <label>
-                  Nom et prénom <span style={{ color: '#dc2626' }}>*</span>
+                  {t.ctName} <span style={{ color: '#dc2626' }}>*</span>
                 </label>
                 <input
                   type="text"
@@ -218,7 +221,7 @@ export default function CartPage({
                 />
 
                 <label>
-                  Téléphone (8 chiffres) <span style={{ color: '#dc2626' }}>*</span>
+                  {t.ctPhone} <span style={{ color: '#dc2626' }}>*</span>
                 </label>
                 <input
                   type="tel"
@@ -229,7 +232,7 @@ export default function CartPage({
                   required
                 />
 
-                <label>Instructions (optionnel)</label>
+                <label>{t.ctNotes}</label>
                 <input
                   type="text"
                   value={notes}
@@ -255,7 +258,7 @@ export default function CartPage({
             )}
 
             <div className="checkout-total-row">
-              <span>TOTAL À PAYER SUR PLACE</span>
+              <span>{t.ctTotalLabel}</span>
               <strong>{total.toFixed(2)} DT</strong>
             </div>
 
@@ -265,7 +268,7 @@ export default function CartPage({
                 className="btn-primary full-width"
                 disabled={submitting}
               >
-                {submitting ? 'VALIDATION...' : 'VALIDER LA COMMANDE'}
+                {submitting ? t.ctValidating : t.ctValidate}
               </button>
             ) : (
               <button
@@ -273,7 +276,7 @@ export default function CartPage({
                 className="btn-primary full-width"
                 onClick={() => onRequireLogin?.()}
               >
-                SE CONNECTER POUR COMMANDER
+                {t.ctLoginToOrder}
               </button>
             )}
           </form>

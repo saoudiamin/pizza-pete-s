@@ -6,6 +6,8 @@ import com.pizzapetes.backend.dto.*;
 import com.pizzapetes.backend.entities.Order;
 import com.pizzapetes.backend.entities.OrderItem;
 import com.pizzapetes.backend.entities.OrderStatus;
+import com.pizzapetes.backend.entities.Pizza;
+import com.pizzapetes.backend.entities.TokenReason;
 import com.pizzapetes.backend.entities.User;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,7 @@ public class CartService {
     private final OrderRepository orderRepo;
     private final UserRepository userRepo;
     private final CompositionService compositionService;
+    private final TokenLedgerService ledger;
 
     @Transactional
     public OrderResponse getCart(Long userId) {
@@ -89,6 +92,11 @@ public class CartService {
                 .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Article introuvable : " + itemId));
 
+        // Une pizza offerte par le Jackpot ne peut pas être multipliée
+        if (item.getUnitPrice() <= 0 && quantity > 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Une pizza offerte est limitée à 1 exemplaire");
+        }
+
         item.setQuantity(quantity);
         recalculateTotal(cart);
         return toDto(orderRepo.save(cart));
@@ -102,6 +110,22 @@ public class CartService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Article introuvable : " + itemId);
         }
 
+        recalculateTotal(cart);
+        return toDto(orderRepo.save(cart));
+    }
+
+    /** Ajoute au panier la pizza gagnée au Jackpot, à 0 DT. */
+    @Transactional
+    public OrderResponse addFreePizza(Long userId, Pizza pizza) {
+        Order cart = getOrCreateCart(userId);
+        OrderItem item = new OrderItem();
+        item.setOrder(cart);
+        item.setProductName(pizza.getName() + " - OFFERTE (Jackpot)");
+        item.setUnitPrice(0.0);
+        item.setQuantity(1);
+        item.setAvailable(true);
+
+        cart.getItems().add(item);
         recalculateTotal(cart);
         return toDto(orderRepo.save(cart));
     }
@@ -125,7 +149,17 @@ public class CartService {
         cart.setUpdatedAt(LocalDateTime.now());
         recalculateTotal(cart);
 
-        return toDto(orderRepo.save(cart));
+        // Tokens de Jackpot gagnés grâce à cet achat (retirés si la commande est annulée)
+        int earned = JackpotService.tokensForOrder(cart.getTotal());
+        cart.setJackpotTokensEarned(earned);
+        Order saved = orderRepo.save(cart);
+
+        if (earned > 0) {
+            User buyer = userRepo.findByIdForUpdate(userId).orElse(saved.getUser());
+            ledger.apply(buyer, earned, TokenReason.ORDER_EARNED, saved.getOrderCode(), null);
+        }
+
+        return toDto(saved);
     }
 
     private Order getOrCreateCart(Long userId) {

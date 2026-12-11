@@ -12,6 +12,8 @@ import java.util.Optional;
 public interface PizzaRepository extends JpaRepository<Pizza, Long> {
     List<Pizza> findByAvailableTrue();
 
+    List<Pizza> findByDeletedFalse();
+
     @EntityGraph(attributePaths = "toppings")
     Optional<Pizza> findWithToppingsById(Long id);
 }

@@ -96,12 +96,23 @@ cd pizza-pete-s
 ```
 
 ### 2. Lancer le Back-end (Spring Boot)
-Configurez vos accès PostgreSQL dans `backend/src/main/resources/application.properties`, puis lancez le serveur :
-```bash
+Aucun secret n'est écrit dans le code : ils se donnent par variables d'environnement.
+
+| Variable | Rôle |
+| :--- | :--- |
+| `DB_PASSWORD` | Mot de passe PostgreSQL (obligatoire) |
+| `JWT_SECRET` | Clé Base64 d'au moins 256 bits pour signer les jetons (obligatoire) |
+| `ADMIN_PASSWORD` | Mot de passe du compte admin `admin@pizzapetes.tn`, créé au premier démarrage |
+| `DB_URL`, `DB_USERNAME`, `ADMIN_EMAIL`, `CORS_ORIGIN` | Facultatives (valeurs par défaut dans `application.properties`) |
+
+```powershell
 cd backend
-./mvnw spring-boot:run
+$env:DB_PASSWORD="<mot de passe PostgreSQL>"
+$env:ADMIN_PASSWORD="<mot de passe admin>"
+$env:JWT_SECRET=[Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
+mvn spring-boot:run
 ```
-Le serveur démarre sur **`http://localhost:8080`**.
+Le serveur démarre sur **`http://localhost:8080`**. Au premier démarrage, le compte admin, les tailles, les pâtes, les garnitures et sept pizzas sont créés si la base est vide.
 
 ### 3. Lancer le Front-end (React)
 Dans un nouveau terminal :
@@ -122,3 +133,43 @@ pizza-pete-s/
 ├── frontend/         # Interface utilisateur React (Vite)
 └── README.md         # Documentation du projet
 ```
+
+---
+
+## 🛠️ Administration et Jackpot
+
+### Catalogue (rôle `ADMIN`)
+| Méthode | Endpoint | Description |
+| :--- | :--- | :--- |
+| GET / POST | `/api/admin/pizzas` | Lister (même indisponibles) / créer une pizza |
+| PUT / DELETE | `/api/admin/pizzas/{id}` | Modifier / supprimer une pizza |
+| GET / POST | `/api/admin/sizes`, `/doughs`, `/toppings` | Lister / créer une taille, une pâte, une garniture |
+| PUT / DELETE | `/api/admin/sizes/{id}`, `/doughs/{id}`, `/toppings/{id}` | Modifier / supprimer |
+| GET | `/api/sizes`, `/api/doughs` | Options publiques de personnalisation |
+
+### Jackpot
+Machine à sous à 3 rouleaux : un tour coûte 1 token, trois pizzas alignées donnent une pizza offerte (tirée au hasard) ajoutée au panier à 0 DT. Le résultat est décidé côté serveur.
+
+* Tokens : 2 DT le token à la caisse (ajouté par l'admin), et à l'achat 1 token par tranche de 20 DT payés (minimum 1 token pour une commande payante, 0 pour un total nul).
+* Client : `GET /api/jackpot/me` (solde et historique), `POST /api/jackpot/spin` (jouer).
+* Admin : `GET`/`PUT /api/admin/jackpot/settings` (probabilité de gain en %), `GET /api/admin/jackpot/users?query=` (recherche par email ou téléphone), `POST /api/admin/jackpot/tokens` (ajouter des tokens), `GET /api/admin/jackpot/log` (journal des 50 derniers mouvements : qui, combien, pourquoi, solde).
+* Chaque mouvement de tokens (ajout à la caisse, gain à l'achat, tour de jeu, retrait après annulation) est enregistré dans le journal `jackpot_token_logs`.
+
+### Statut des commandes
+| Méthode | Endpoint | Accès | Description |
+| :--- | :--- | :--- | :--- |
+| PATCH | `/api/orders/{code}/cancel` | propriétaire ou ADMIN | Annule une commande (client : seulement si `PENDING`). Les tokens gagnés grâce à la commande sont retirés. |
+| PATCH | `/api/admin/orders/{code}/status` | ADMIN | Change le statut d'une commande, corps `{ "status": "PREPARING" }`. |
+
+Les commandes (`/api/orders/**`) et le profil (`/api/users/{id}`) ne sont accessibles qu'à leur propriétaire ou à un administrateur.
+
+### Suppression des pizzas
+`DELETE /api/admin/pizzas/{id}` est une suppression douce : la pizza disparaît du menu et de l'admin, la ligne reste en base (colonne `deleted`) pour conserver l'historique.
+
+### Tests
+```powershell
+cd backend
+mvn test
+```
+
+> Le panier est personnel : `/api/cart/**` exige une connexion et un client ne peut agir que sur son propre panier.

@@ -1,0 +1,97 @@
+.adm-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 22px;
+}
+
+.adm-form {
+  display: grid;
+  gap: 16px;
+}
+
+.adm-form-title {
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+.adm-field {
+  display: grid;
+  gap: 6px;
+  border: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.adm-field input[type="text"],
+.adm-field input[type="number"],
+.adm-field textarea {
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.adm-field input:focus,
+.adm-field textarea:focus {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 1px;
+}
+
+.adm-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.adm-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.adm-check input {
+  accent-color: var(--burgundy);
+  width: 16px;
+  height: 16px;
+}
+
+.adm-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 24px 0;
+}
+
+.adm-row-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.adm-danger:hover {
+  color: #b91c1c;
+}
+
+@media (max-width: 640px) {
+  .adm-card {
+    padding: 16px;
+  }
+}

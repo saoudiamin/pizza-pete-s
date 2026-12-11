@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { fmt } from "../i18nAdmin";
+import { nm, st } from "../i18nPages";
 
 function HeartIcon({ filled }) {
   return (
@@ -37,6 +39,7 @@ function UserIcon() {
 }
 
 export default function MesCommandes({
+  t,
   orders,
   isConnected,
   onToggleFavorite,
@@ -60,7 +63,7 @@ export default function MesCommandes({
   const handleReorderFave = () => {
     setInfoMsg("");
     if (favoriteOrders.length === 0) {
-      setInfoMsg("Cliquez sur le cœur d'une commande pour l'ajouter aux favoris.");
+      setInfoMsg(t.mcFavHint);
       return;
     }
     const target =
@@ -79,11 +82,10 @@ export default function MesCommandes({
     <section className="page-container">
       <div className="page-header-row">
         <div>
-          <span className="eyebrow">ESPACE CLIENT</span>
-          <h1 className="page-title">MES COMMANDES</h1>
+          <span className="eyebrow">{t.mcEyebrow}</span>
+          <h1 className="page-title">{t.mcTitle}</h1>
           <p className="page-subtitle">
-            Historique, commandes favorites et accès à votre profil. Une
-            commande favorite peut être recommandée en un clic.
+            {t.mcSubtitle}
           </p>
         </div>
 
@@ -93,7 +95,7 @@ export default function MesCommandes({
           onClick={handleReorderFave}
         >
           <RefreshIcon />
-          <span>RE-ORDER MY FAVE</span>
+          <span>{t.mcReorderFave}</span>
         </button>
       </div>
 
@@ -104,21 +106,21 @@ export default function MesCommandes({
             className={`pill-tab ${tab === "all" ? "active" : ""}`}
             onClick={() => setTab("all")}
           >
-            Toutes ({orders.length})
+            {fmt(t.mcAll, { n: orders.length })}
           </button>
           <button
             type="button"
             className={`pill-tab ${tab === "favorites" ? "active" : ""}`}
             onClick={() => setTab("favorites")}
           >
-            Mes favoris ({favoriteOrders.length})
+            {fmt(t.mcFav, { n: favoriteOrders.length })}
           </button>
         </div>
 
         <input
           type="text"
           className="search-input"
-          placeholder="Rechercher par code (ex: CMD-001)"
+          placeholder={t.search}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -131,9 +133,7 @@ export default function MesCommandes({
           {displayedOrders.length === 0 ? (
             <div className="pp-card empty-card">
               <p className="muted-text">
-                {tab === "favorites"
-                  ? "Aucune commande favorite pour le moment."
-                  : "Aucune commande trouvée."}
+                {tab === "favorites" ? t.mcNoFav : t.mcNone}
               </p>
             </div>
           ) : (
@@ -153,21 +153,21 @@ export default function MesCommandes({
                       <div className="order-code">{ord.orderCode}</div>
                       <div className="order-date">
                         {ord.updatedAt
-                          ? new Date(ord.updatedAt).toLocaleString("fr-FR", {
+                          ? new Date(ord.updatedAt).toLocaleString(t.locale, {
                               day: "numeric",
                               month: "long",
                               year: "numeric",
                               hour: "2-digit",
                               minute: "2-digit",
                             })
-                          : "Commande récente"}
+                          : t.mcRecent}
                       </div>
                     </div>
 
                     <div className="order-top-right">
                       <span className="status-pill">
                         <ClockIcon />
-                        <span>{ord.status}</span>
+                        <span>{st(t, ord.status)}</span>
                       </span>
                       <button
                         type="button"
@@ -177,9 +177,7 @@ export default function MesCommandes({
                           onToggleFavorite(ord.orderCode);
                         }}
                         title={
-                          ord.favorite
-                            ? "Retirer des favoris"
-                            : "Ajouter aux favoris"
+                          ord.favorite ? t.mcUnfav : t.mcFavAdd
                         }
                       >
                         <HeartIcon filled={ord.favorite} />
@@ -199,10 +197,10 @@ export default function MesCommandes({
                             className={item.available ? "" : "item-unavailable"}
                           >
                             <strong className="item-name">
-                              {item.quantity}x {item.productName}
+                              {item.quantity}x {nm(t, item.productName)}
                             </strong>
                             {!item.available && !alreadyTagged && (
-                              <span className="item-meta"> (Indisponible)</span>
+                              <span className="item-meta"> {t.mcUnavail}</span>
                             )}
                           </span>
                           <span
@@ -221,9 +219,9 @@ export default function MesCommandes({
                   {isTracking && (
                     <div className="tracking-inline-box">
                       <span>
-                        Statut actuel : <strong>{ord.status}</strong>
+                        {t.mcStatusNow} <strong>{st(t, ord.status)}</strong>
                       </span>
-                      <span className="muted-text">Réf. {ord.orderCode}</span>
+                      <span className="muted-text">{fmt(t.mcRef, { code: ord.orderCode })}</span>
                     </div>
                   )}
 
@@ -241,7 +239,7 @@ export default function MesCommandes({
                           onReorder(ord.orderCode);
                         }}
                       >
-                        RECOMMANDER
+                        {t.mcReorder}
                       </button>
                       <button
                         type="button"
@@ -251,7 +249,7 @@ export default function MesCommandes({
                           setTrackingCode(isTracking ? null : ord.orderCode);
                         }}
                       >
-                        {isTracking ? "FERMER" : "SUIVRE"}
+                        {isTracking ? t.mcClose : t.mcTrack}
                       </button>
                     </div>
                   </div>
@@ -263,25 +261,24 @@ export default function MesCommandes({
 
         <aside className="profile-sidebar">
           <div className="pp-card profile-card">
-            <h2 className="card-heading">MON PROFIL</h2>
+            <h2 className="card-heading">{t.mcProfile}</h2>
             {isConnected ? (
               <>
                 <p className="muted-text">
-                  Connecté en tant que <strong>Client Pizza Pete&apos;s</strong>.
+                  {t.mcConnectedAs} <strong>{t.mcClient}</strong>.
                 </p>
                 <button
                   type="button"
                   className="btn-outline btn-full"
                   onClick={onConnectClick}
                 >
-                  SE DÉCONNECTER
+                  {t.mcLogout}
                 </button>
               </>
             ) : (
               <>
                 <p className="muted-text">
-                  Connectez-vous pour retrouver vos informations personnelles et
-                  les réutiliser à la commande.
+                  {t.mcLoginHint}
                 </p>
                 <button
                   type="button"
@@ -289,7 +286,7 @@ export default function MesCommandes({
                   onClick={onConnectClick}
                 >
                   <UserIcon />
-                  <span>SE CONNECTER</span>
+                  <span>{t.mcLogin}</span>
                 </button>
               </>
             )}

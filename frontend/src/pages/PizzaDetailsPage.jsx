@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { nm, errText } from "../i18nPages";
 
 const PIZZAS_URL = "http://localhost:8080/api/pizzas";
 const FALLBACK_PIZZA_IMG = "/images/pizza/margherita.png";
 
 export default function PizzaDetailsPage({
+  t,
   pizzaId,
   currency = "DT",
   onBackToMenu,
@@ -23,7 +25,7 @@ export default function PizzaDetailsPage({
 
     fetch(`${PIZZAS_URL}/${pizzaId}`)
       .then((res) => {
-        if (!res.ok) throw new Error(`Erreur serveur (${res.status})`);
+        if (!res.ok) throw new Error(`mnServer:${res.status}`);
         return res.json();
       })
       .then((data) => {
@@ -40,7 +42,7 @@ export default function PizzaDetailsPage({
         setSelectedDoughId(data.doughs?.[0]?.id ?? null);
       })
       .catch((e) => {
-        if (active) setError(e.message || "Pizza introuvable.");
+        if (active) setError(e.message || "dtNotFound");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -86,11 +88,11 @@ export default function PizzaDetailsPage({
         onClick={onBackToMenu}
         style={{ marginBottom: "18px" }}
       >
-        ← RETOUR AU MENU
+        {t.dtBack}
       </button>
 
-      {loading && <p className="muted-text">Chargement des détails...</p>}
-      {error && <p className="feedback-error">{error}</p>}
+      {loading && <p className="muted-text">{t.dtLoading}</p>}
+      {error && <p className="feedback-error">{errText(t, error)}</p>}
 
       {pizza && (
         <div className="pp-card details-card">
@@ -102,16 +104,16 @@ export default function PizzaDetailsPage({
                 onError={(e) => {
                   e.currentTarget.src = FALLBACK_PIZZA_IMG;
                 }}
-                alt={pizza.name}
+                alt={nm(t, pizza.name)}
               />
             </div>
 
             {/* COLONNE DROITE : INFOS */}
             <div className="details-info">
-              <span className="eyebrow">DÉTAILS DE LA PIZZA</span>
+              <span className="eyebrow">{t.dtEyebrow}</span>
               <div className="details-title-row">
                 <h1 className="page-title" style={{ marginBottom: 0 }}>
-                  {pizza.name}
+                  {nm(t, pizza.name)}
                 </h1>
                 <span className="order-total" style={{ fontSize: "2rem" }}>
                   {computedPrice.toFixed(2)} {currency}
@@ -119,16 +121,16 @@ export default function PizzaDetailsPage({
               </div>
 
               <p className="page-subtitle" style={{ marginTop: "8px", marginBottom: "22px" }}>
-                {pizza.description || "Pizza artisanale Pizza Pete's."}
+                {nm(t, pizza.description) || t.mnDefaultDesc}
               </p>
 
               {(pizza.defaultToppings || []).length > 0 && (
                 <div className="details-block">
-                  <h3 className="comp-section-title">GARNITURES DE BASE</h3>
+                  <h3 className="comp-section-title">{t.dtBase}</h3>
                   <div className="tab-pills" style={{ marginTop: "8px" }}>
-                    {pizza.defaultToppings.map((t) => (
-                      <span key={t.id} className="pill-tab active">
-                        {t.name}
+                    {pizza.defaultToppings.map((tp) => (
+                      <span key={tp.id} className="pill-tab active">
+                        {nm(t, tp.name)}
                       </span>
                     ))}
                   </div>
@@ -136,7 +138,7 @@ export default function PizzaDetailsPage({
               )}
 
               <div className="details-block">
-                <h3 className="comp-section-title">TAILLES DISPONIBLES</h3>
+                <h3 className="comp-section-title">{t.dtSizes}</h3>
                 <div className="tab-pills" style={{ marginTop: "8px" }}>
                   {displayedSizes.map((s) => (
                     <button
@@ -145,7 +147,7 @@ export default function PizzaDetailsPage({
                       className={`pill-tab ${selectedSizeId === s.id ? "active" : ""}`}
                       onClick={() => setSelectedSizeId(s.id)}
                     >
-                      {s.name} {s.diameterCm ? `(Ø ${s.diameterCm} cm)` : ""} · ×
+                      {nm(t, s.name)} {s.diameterCm ? `(Ø ${s.diameterCm} ${t.cm})` : ""} · ×
                       {s.coefficient}
                     </button>
                   ))}
@@ -153,7 +155,7 @@ export default function PizzaDetailsPage({
               </div>
 
               <div className="details-block">
-                <h3 className="comp-section-title">TYPES DE PÂTE</h3>
+                <h3 className="comp-section-title">{t.dtDoughs}</h3>
                 <div className="tab-pills" style={{ marginTop: "8px" }}>
                   {(pizza.doughs || []).map((d) => (
                     <button
@@ -162,7 +164,7 @@ export default function PizzaDetailsPage({
                       className={`pill-tab ${selectedDoughId === d.id ? "active" : ""}`}
                       onClick={() => setSelectedDoughId(d.id)}
                     >
-                      {d.name} (+{Number(d.supplement || 0).toFixed(2)} {currency})
+                      {nm(t, d.name)} (+{Number(d.supplement || 0).toFixed(2)} {currency})
                     </button>
                   ))}
                 </div>
@@ -174,7 +176,7 @@ export default function PizzaDetailsPage({
                   className="btn-burgundy btn-pill"
                   onClick={() => onCustomizePizza(pizza.id)}
                 >
-                  PERSONNALISER CETTE PIZZA
+                  {t.dtCustomize}
                 </button>
               </div>
             </div>

@@ -27,11 +27,14 @@ public class OrderService {
     private final OrderRepository orderRepo;
     private final CartItemRepository cartRepo;
     private final UserRepository userRepo;
+    private final TokenLedgerService ledger;
 
-    public OrderService(OrderRepository orderRepo, CartItemRepository cartRepo, UserRepository userRepo) {
+    public OrderService(OrderRepository orderRepo, CartItemRepository cartRepo,
+                        UserRepository userRepo, TokenLedgerService ledger) {
         this.orderRepo = orderRepo;
         this.cartRepo = cartRepo;
         this.userRepo = userRepo;
+        this.ledger = ledger;
     }
 
     public List<OrderResponse> getOrders(OrderStatus status, User currentUser) {
@@ -50,24 +53,29 @@ public class OrderService {
         return orders.stream().map(this::toDto).toList();
     }
 
-    public OrderStatusResponse getOrderStatus(String code) {
+    public OrderStatusResponse getOrderStatus(String code, User current) {
         Order o = getOrder(code);
+        requireAccess(o, current);
         return new OrderStatusResponse(o.getOrderCode(), o.getStatus(), o.getUpdatedAt());
     }
 
-    public List<OrderItemResponse> getOrderItems(String code) {
-        return toDto(getOrder(code)).items();
+    public List<OrderItemResponse> getOrderItems(String code, User current) {
+        Order o = getOrder(code);
+        requireAccess(o, current);
+        return toDto(o).items();
     }
 
-    public OrderResponse toggleFavorite(String code) {
+    public OrderResponse toggleFavorite(String code, User current) {
         Order o = getOrder(code);
+        requireAccess(o, current);
         o.setFavorite(!o.isFavorite());
         return toDto(orderRepo.save(o));
     }
 
     @Transactional
-    public List<CartItem> reorder(String code) {
+    public List<CartItem> reorder(String code, User current) {
         Order source = getOrder(code);
+        requireAccess(source, current);
 
         int currentCount = (source.getReorderCount() != null) ? source.getReorderCount() : 0;
         source.setReorderCount(currentCount + 1);
@@ -95,7 +103,7 @@ public class OrderService {
 
         List<CartItem> added = new ArrayList<>();
         for (OrderItem item : source.getItems()) {
-            if (item.isAvailable()) {
+            if (item.isAvailable() && item.getUnitPrice() > 0) {
                 OrderItem copy = new OrderItem();
                 copy.setProductName(item.getProductName());
                 copy.setUnitPrice(item.getUnitPrice());
@@ -122,6 +130,40 @@ public class OrderService {
         return added;
     }
 
+    /**
+     * Changement de statut. Un administrateur peut passer une commande à n'importe quel statut
+     * (sauf panier) ; un client peut seulement annuler sa propre commande tant qu'elle est en attente.
+     * L'annulation retire les tokens de Jackpot gagnés grâce à la commande.
+     */
+    @Transactional
+    public OrderResponse changeStatus(String code, OrderStatus newStatus, User current) {
+        Order order = getOrder(code);
+        requireAccess(order, current);
+
+        boolean admin = current.getRole() == Role.ADMIN;
+        if (newStatus == OrderStatus.IN_CART) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Statut invalide");
+        }
+        if (order.getStatus() == OrderStatus.CANCELLED
+                || order.getStatus() == OrderStatus.DELIVERED
+                || order.getStatus() == OrderStatus.IN_CART) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette commande ne peut plus être modifiée");
+        }
+        if (!admin && !(newStatus == OrderStatus.CANCELLED && order.getStatus() == OrderStatus.PENDING)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Vous pouvez seulement annuler une commande en attente");
+        }
+
+        order.setStatus(newStatus);
+        order.setUpdatedAt(LocalDateTime.now());
+
+        if (newStatus == OrderStatus.CANCELLED && order.getUser() != null) {
+            User owner = userRepo.findByIdForUpdate(order.getUser().getId()).orElse(order.getUser());
+            ledger.revokeOrderTokens(order, owner);
+        }
+        return toDto(orderRepo.save(order));
+    }
+
     public List<CartItem> getCart() {
         return cartRepo.findAll();
     }
@@ -132,6 +174,16 @@ public class OrderService {
 
     public void removeCartItem(Long id) {
         cartRepo.deleteById(id);
+    }
+
+    // Une commande n'est accessible qu'à son propriétaire ou à un administrateur
+    private void requireAccess(Order order, User current) {
+        boolean allowed = current != null
+                && (current.getRole() == Role.ADMIN
+                || (order.getUser() != null && order.getUser().getId().equals(current.getId())));
+        if (!allowed) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cette commande ne vous appartient pas");
+        }
     }
 
     private Order getOrder(String code) {
