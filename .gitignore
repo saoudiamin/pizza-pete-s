@@ -57,3 +57,8 @@ Desktop.ini
 .DS_Store
 
 # Keep front/public/images and other application assets tracked.
+
+.idea/
+**/.idea/
+**/target/
+node_modules/
