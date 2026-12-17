@@ -42,6 +42,7 @@ export default function MesCommandes({
   t,
   orders,
   isConnected,
+  userRole,
   onToggleFavorite,
   onReorder,
   onConnectClick,
@@ -265,7 +266,10 @@ export default function MesCommandes({
             {isConnected ? (
               <>
                 <p className="muted-text">
-                  {t.mcConnectedAs} <strong>{t.mcClient}</strong>.
+                  {t.mcConnectedAs}{" "}
+                    <strong>
+                      {userRole === "ADMIN" ? t.mcAdmin : t.mcClient}
+                    </strong>.     
                 </p>
                 <button
                   type="button"

@@ -140,11 +140,62 @@ function AppContent() {
       setError("errFilter");
     }
   };
+const handleChangeOrderStatus = async (orderCode, status) => {
+  try {
+    const response = await fetch(
+      `http://localhost:8080/api/admin/orders/${encodeURIComponent(orderCode)}/status`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders(),
+        },
+        body: JSON.stringify({ status }),
+      }
+    );
+
+    if (!response.ok) {
+      const responseText = await response.text();
+      let message = responseText;
+
+      try {
+        const data = JSON.parse(responseText);
+        message = data.message || data.detail || data.error || responseText;
+      } catch {
+        // Réponse non JSON
+      }
+
+      throw new Error(
+        message || `Erreur HTTP ${response.status}`
+      );
+    }
+
+    await fetchAdminByStatus("ALL");
+    await fetchOrders();
+
+  } catch (error) {
+    console.error("Erreur changement statut :", error);
+    alert(error.message || "Erreur lors du changement de statut.");
+  }
+};
 
   useEffect(() => {
     fetchOrders();
     fetchCart();
   }, [currentUserId, isConnected]);
+  useEffect(() => {
+  if (!isConnected || user?.role === "ADMIN") {
+    return;
+  }
+
+  const interval = setInterval(() => {
+    if (document.visibilityState === "visible") {
+      fetchOrders();
+    }
+  }, 10000);
+
+  return () => clearInterval(interval);
+}, [isConnected, currentUserId, user?.role]);
 
   const handleToggleFavorite = async (code) => {
     try {
@@ -356,6 +407,7 @@ function AppContent() {
             t={t}
             orders={orders}
             isConnected={isConnected}
+            userRole={user?.role}
             onToggleFavorite={handleToggleFavorite}
             onReorder={handleReorder}
             onConnectClick={() => setPage("login")}
@@ -392,6 +444,7 @@ function AppContent() {
             t={t}
             orders={adminOrders}
             onFilterStatus={fetchAdminByStatus}
+            onChangeStatus={handleChangeOrderStatus}
             currency={CURRENCY}
           />
         )}

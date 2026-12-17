@@ -3,8 +3,8 @@ package com.pizzapetes.backend.entities;
 public enum OrderStatus {
     PENDING,
     PREPARING,
-    OUT_FOR_DELIVERY,
+    READY_FOR_PICKUP,
     DELIVERED,
     CANCELLED,
-    IN_CART, // panier en cours (mazel ma t-validach)
+    IN_CART
 }
