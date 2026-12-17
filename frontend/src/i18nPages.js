@@ -38,7 +38,7 @@ export const PAGES = {
     status: {
       PENDING: "En attente",
       PREPARING: "En préparation",
-      OUT_FOR_DELIVERY: "En livraison",
+      READY_FOR_PICKUP: "Prête à être récupérée",
       DELIVERED: "Livrée",
       CANCELLED: "Annulée",
       IN_CART: "Dans le panier",
@@ -168,6 +168,8 @@ export const PAGES = {
     mcProfile: "MON PROFIL",
     mcConnectedAs: "Connecté en tant que",
     mcClient: "Client Pizza Pete's",
+    mcClient: "Client Pizza Pete's",
+mcAdmin: "Administrateur Pizza Pete's",
     mcLogout: "SE DÉCONNECTER",
     mcLoginHint: "Connectez-vous pour retrouver vos informations personnelles et les réutiliser à la commande.",
     mcLogin: "SE CONNECTER",
@@ -224,7 +226,7 @@ export const PAGES = {
     status: {
       PENDING: "Pending",
       PREPARING: "Preparing",
-      OUT_FOR_DELIVERY: "Out for delivery",
+      READY_FOR_PICKUP: "Ready for pickup",
       DELIVERED: "Delivered",
       CANCELLED: "Cancelled",
       IN_CART: "In cart",
@@ -382,8 +384,11 @@ export const PAGES = {
     mcClose: "CLOSE",
     mcTrack: "TRACK",
     mcProfile: "MY PROFILE",
+
     mcConnectedAs: "Signed in as",
     mcClient: "Pizza Pete's customer",
+    mcClient: "Pizza Pete's customer",
+mcAdmin: "Pizza Pete's Administrator",
     mcLogout: "SIGN OUT",
     mcLoginHint: "Sign in to find your personal information and reuse it when ordering.",
     mcLogin: "SIGN IN",
@@ -437,7 +442,7 @@ export const PAGES = {
     status: {
       PENDING: "قيد الانتظار",
       PREPARING: "قيد التحضير",
-      OUT_FOR_DELIVERY: "في الطريق",
+      READY_FOR_PICKUP: "جاهزة للاستلام",
       DELIVERED: "تم التسليم",
       CANCELLED: "ملغاة",
       IN_CART: "في السلة",
@@ -597,6 +602,8 @@ export const PAGES = {
     mcProfile: "حسابي",
     mcConnectedAs: "مسجل الدخول باسم",
     mcClient: "حريف Pizza Pete's",
+    mcClient: "حريف Pizza Pete's",
+mcAdmin: "مدير Pizza Pete's",
     mcLogout: "تسجيل الخروج",
     mcLoginHint: "سجّل الدخول لاسترجاع معلوماتك الشخصية واستعمالها عند الطلب.",
     mcLogin: "تسجيل الدخول",
@@ -641,5 +648,7 @@ export const PAGES = {
     themeDark: "الوضع الداكن",
     themeLight: "الوضع الفاتح",
     themeSwitch: "تغيير المظهر",
+    
   },
+
 };

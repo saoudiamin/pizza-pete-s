@@ -3,8 +3,21 @@ import { fmt } from "../i18nAdmin";
 import { st } from "../i18nPages";
 
 const STATUS_LIST = ["ALL", "PENDING", "PREPARING", "DELIVERED", "IN_CART"];
+const EDITABLE_STATUSES = [
+  "PENDING",
+  "PREPARING",
+  "READY_FOR_PICKUP",
+  "DELIVERED",
+  "CANCELLED",
+];
 
-export default function AdminOrders({ t, orders, onFilterStatus, currency = "DT" }) {
+export default function AdminOrders({
+  t,
+  orders,
+  onFilterStatus,
+  onChangeStatus,
+  currency = "DT",}) 
+   {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [search, setSearch] = useState("");
 
@@ -82,8 +95,24 @@ export default function AdminOrders({ t, orders, onFilterStatus, currency = "DT"
                         : "-"}
                     </td>
                     <td>
-                      <span className="status-pill">{st(t, ord.status)}</span>
-                    </td>
+            <select
+              className="status-select"
+              value={ord.status}
+              disabled={
+                ord.status === "DELIVERED" ||
+                ord.status === "CANCELLED"
+              }
+              onChange={(e) =>
+                onChangeStatus(ord.orderCode, e.target.value)
+              }
+            >
+              {EDITABLE_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {st(t, status)}
+                </option>
+              ))}
+            </select>
+                </td>
                   </tr>
                 );
               })}
