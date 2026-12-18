@@ -3,6 +3,13 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+class ApiException implements Exception {
+  final String message;
+  ApiException(this.message);
+  @override
+  String toString() => message;
+}
+
 const String apiBase = 'http://localhost:8080/api';
 
 class Api {
@@ -55,7 +62,12 @@ class Api {
         throw Exception('Unsupported request');
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw Exception('mnServer:${response.statusCode}');
+      String? msg;
+      try {
+        final d = jsonDecode(utf8.decode(response.bodyBytes));
+        if (d is Map && d['message'] is String) msg = d['message'] as String;
+      } catch (_) {}
+      throw ApiException(msg ?? 'mnServer:${response.statusCode}');
     }
     if (response.body.isEmpty) {
       return null;
