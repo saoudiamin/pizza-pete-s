@@ -1,0 +1,9 @@
+﻿.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+*.iml
+build/
+macos/Flutter/ephemeral/
+android/.gradle/
+android/local.properties
