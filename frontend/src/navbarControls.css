@@ -145,18 +145,62 @@
 }
 
 /* ===== DARK MODE GLOBAL ===== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 html[data-theme="dark"],
 html[data-theme="dark"] body,
 html[data-theme="dark"] #root,
 html[data-theme="dark"] .app-shell,
 html[data-theme="dark"] .main-content {
-  background: #141110 !important;
-  color: #f4ece6 !important;
+  background: linear-gradient(130deg, hsl(20 14% 4%), hsl(10 30% 7%) 58%, hsl(20 14% 4%)) !important;
+  color: hsl(36 33% 95%) !important;
+}
+
+html[data-theme="dark"] .main-content > div,
+html[data-theme="dark"] .main-content > section {
+  background: transparent !important;
+}
+
+html[data-theme="dark"] .main-content [class*="card" i],
+html[data-theme="dark"] .main-content .pp-card,
+html[data-theme="dark"] .main-content .pizza-card,
+html[data-theme="dark"] .main-content .cart-item-card,
+html[data-theme="dark"] .main-content .checkout-card,
+html[data-theme="dark"] .main-content .empty-cart-card,
+html[data-theme="dark"] .main-content .profile-summary,
+html[data-theme="dark"] .main-content .profile-form,
+html[data-theme="dark"] .main-content .order-card,
+html[data-theme="dark"] .main-content .adm-card,
+html[data-theme="dark"] .main-content .aj-card,
+html[data-theme="dark"] .main-content .jp-machine {
+  background: hsl(20 12% 9%) !important;
+  border-color: hsl(24 11% 24%) !important;
+  color: hsl(36 33% 95%) !important;
+}
+
+html[data-theme="dark"] .main-content [class*="profileSummary" i],
+html[data-theme="dark"] .main-content [class*="profileForm" i],
+html[data-theme="dark"] .main-content [class*="profileCard" i],
+html[data-theme="dark"] .main-content [class*="emptyOrders" i] {
+  background: hsl(20 12% 9%) !important;
+  border-color: hsl(24 11% 24%) !important;
+  color: hsl(36 33% 95%) !important;
+}
+
+html[data-theme="dark"] .main-content p:not([class*="error" i]):not([class*="success" i]),
+html[data-theme="dark"] .main-content label {
+  color: hsl(34 18% 79%);
+}
+
+html[data-theme="dark"] .main-content a:not(.btn-primary) {
+  color: hsl(40 62% 74%);
 }
 
 html[data-theme="dark"] .navbar {
-  background: #1d1816 !important;
-  border-bottom: 1px solid #332a27 !important;
+  background: hsl(20 14% 4% / 96%) !important;
+  border-bottom: 1px solid hsl(24 11% 24%) !important;
 }
 
 html[data-theme="dark"] .brand-logo,
@@ -165,11 +209,11 @@ html[data-theme="dark"] .page-title,
 html[data-theme="dark"] h1,
 html[data-theme="dark"] h2,
 html[data-theme="dark"] h3 {
-  color: #f4ece6 !important;
+  color: hsl(36 33% 95%) !important;
 }
 
 html[data-theme="dark"] .nav-link.active {
-  color: #ff6b7d !important;
+  color: hsl(355 78% 70%) !important;
 }
 
 html[data-theme="dark"] .pp-card,
@@ -180,9 +224,9 @@ html[data-theme="dark"] .empty-cart-card,
 html[data-theme="dark"] .profile-summary,
 html[data-theme="dark"] .profile-form,
 html[data-theme="dark"] .order-card {
-  background: #221c1a !important;
-  border-color: #382e2b !important;
-  color: #f4ece6 !important;
+  background: hsl(20 12% 9%) !important;
+  border-color: hsl(24 11% 24%) !important;
+  color: hsl(36 33% 95%) !important;
 }
 
 html[data-theme="dark"] .lang-pill-group {
@@ -191,26 +235,26 @@ html[data-theme="dark"] .lang-pill-group {
 }
 
 html[data-theme="dark"] .lang-pill-btn {
-  color: #d6c8be;
+  color: hsl(34 18% 79%);
 }
 
 html[data-theme="dark"] .nav-avatar-btn {
   background: rgba(255, 255, 255, 0.07);
   border-color: rgba(255, 255, 255, 0.16);
-  color: #f4ece6;
+  color: hsl(36 33% 95%);
 }
 
 html[data-theme="dark"] .nav-logout-icon {
   border-color: rgba(255, 255, 255, 0.18);
-  color: #f4ece6;
+  color: hsl(36 33% 95%);
 }
 
 html[data-theme="dark"] input,
 html[data-theme="dark"] select,
 html[data-theme="dark"] textarea {
-  background: #2b2320 !important;
-  color: #f4ece6 !important;
-  border-color: #463a35 !important;
+  background: hsl(20 12% 9%) !important;
+  color: hsl(36 33% 95%) !important;
+  border-color: hsl(24 11% 24%) !important;
 }
 .navbar {
   padding-left: 16px !important;

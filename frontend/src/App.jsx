@@ -1,8 +1,10 @@
+
 import { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import { getToken } from "./services/api.jsx";
 import { TRANSLATIONS } from "./i18n.js";
 import "./navbarControls.css";
+
 import MesCommandes from "./pages/MesCommandes";
 import CartPage from "./pages/CartPage";
 import AdminOrders from "./pages/AdminOrders";
@@ -16,6 +18,10 @@ import Profile from "./pages/Profile.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import CartService from "./cartService";
+
+// NOUVEAUX IMPORTS
+import Home from "./pages/Home/Home.jsx";
+import Footer from "./components/Footer/Footer.jsx";
 
 const API_URL = "http://localhost:8080/api/orders";
 const USERS_API = "http://localhost:8080/api/users";
@@ -55,13 +61,16 @@ function AppContent() {
   const isConnected = Boolean(user);
   const currentUserId = user?.id || 1;
 
-  const [page, setPage] = useState("menu");
+  // ACCUEIL COMME PAGE INITIALE
+  const [page, setPage] = useState("accueil");
+
   const [selectedPizzaId, setSelectedPizzaId] = useState(null);
   const [loginNotice, setLoginNotice] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
 
   const [theme, setTheme] = useState(() => localStorage.getItem("pp_theme") || "light");
   const [lang, setLang] = useState(() => localStorage.getItem("pp_lang") || "fr");
+
   const t = TRANSLATIONS[lang] || TRANSLATIONS.fr;
 
   const [orders, setOrders] = useState([]);
@@ -90,6 +99,7 @@ function AppContent() {
       setAvatarUrl("");
       return;
     }
+
     fetch(`${USERS_API}/${user.id}`, { headers: authHeaders() })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -104,8 +114,10 @@ function AppContent() {
       setAdminOrders([]);
       return;
     }
+
     try {
       const res = await fetch(API_URL, { headers: authHeaders() });
+
       if (res.ok) {
         const data = await res.json();
         setOrders(data);
@@ -117,11 +129,11 @@ function AppContent() {
   };
 
   const fetchCart = async () => {
-    // Le panier est personnel : sans connexion, il reste vide
     if (!isConnected || !getToken()) {
       setCart({ items: [], total: 0 });
       return;
     }
+
     try {
       const data = await CartService.getCart(currentUserId);
       setCart(data);
@@ -132,70 +144,71 @@ function AppContent() {
 
   const fetchAdminByStatus = async (status) => {
     if (!isConnected || !getToken()) return;
+
     try {
       const url = status === "ALL" ? API_URL : `${API_URL}?status=${status}`;
       const res = await fetch(url, { headers: authHeaders() });
+
       if (res.ok) setAdminOrders(await res.json());
     } catch {
       setError("errFilter");
     }
   };
-const handleChangeOrderStatus = async (orderCode, status) => {
-  try {
-    const response = await fetch(
-      `http://localhost:8080/api/admin/orders/${encodeURIComponent(orderCode)}/status`,
-      {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          ...authHeaders(),
-        },
-        body: JSON.stringify({ status }),
-      }
-    );
 
-    if (!response.ok) {
-      const responseText = await response.text();
-      let message = responseText;
-
-      try {
-        const data = JSON.parse(responseText);
-        message = data.message || data.detail || data.error || responseText;
-      } catch {
-        // Réponse non JSON
-      }
-
-      throw new Error(
-        message || `Erreur HTTP ${response.status}`
+  const handleChangeOrderStatus = async (orderCode, status) => {
+    try {
+      const response = await fetch(
+        `http://localhost:8080/api/admin/orders/${encodeURIComponent(orderCode)}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            ...authHeaders(),
+          },
+          body: JSON.stringify({ status }),
+        }
       );
+
+      if (!response.ok) {
+        const responseText = await response.text();
+        let message = responseText;
+
+        try {
+          const data = JSON.parse(responseText);
+          message = data.message || data.detail || data.error || responseText;
+        } catch {
+          // Réponse non JSON
+        }
+
+        throw new Error(message || `Erreur HTTP ${response.status}`);
+      }
+
+      await fetchAdminByStatus("ALL");
+      await fetchOrders();
+    } catch (error) {
+      console.error("Erreur changement statut :", error);
+      alert(error.message || "Erreur lors du changement de statut.");
     }
-
-    await fetchAdminByStatus("ALL");
-    await fetchOrders();
-
-  } catch (error) {
-    console.error("Erreur changement statut :", error);
-    alert(error.message || "Erreur lors du changement de statut.");
-  }
-};
+  };
 
   useEffect(() => {
     fetchOrders();
     fetchCart();
   }, [currentUserId, isConnected]);
+
   useEffect(() => {
-  if (!isConnected || user?.role === "ADMIN") {
-    return;
-  }
-
-  const interval = setInterval(() => {
-    if (document.visibilityState === "visible") {
-      fetchOrders();
+    if (!isConnected || user?.role === "ADMIN") {
+      return;
     }
-  }, 10000);
 
-  return () => clearInterval(interval);
-}, [isConnected, currentUserId, user?.role]);
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        fetchOrders();
+      }
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, [isConnected, currentUserId, user?.role]);
 
   const handleToggleFavorite = async (code) => {
     try {
@@ -203,9 +216,14 @@ const handleChangeOrderStatus = async (orderCode, status) => {
         method: "PATCH",
         headers: authHeaders(),
       });
+
       if (!res.ok) return;
+
       const updated = await res.json();
-      setOrders((prev) => prev.map((o) => (o.orderCode === code ? updated : o)));
+
+      setOrders((prev) =>
+        prev.map((o) => (o.orderCode === code ? updated : o))
+      );
     } catch {
       setError("errFavorite");
     }
@@ -213,12 +231,15 @@ const handleChangeOrderStatus = async (orderCode, status) => {
 
   const handleReorder = async (code) => {
     setError("");
+
     try {
       const res = await fetch(`${API_URL}/${encodeURIComponent(code)}/reorder`, {
         method: "POST",
         headers: authHeaders(),
       });
+
       if (!res.ok) throw new Error();
+
       await fetchCart();
       setPage("panier");
     } catch {
@@ -234,53 +255,111 @@ const handleChangeOrderStatus = async (orderCode, status) => {
 
   const handleLogout = () => {
     if (logout) logout();
+
     const savedTheme = localStorage.getItem("pp_theme");
     const savedLang = localStorage.getItem("pp_lang");
+
     localStorage.clear();
+
     if (savedTheme) localStorage.setItem("pp_theme", savedTheme);
     if (savedLang) localStorage.setItem("pp_lang", savedLang);
+
     setAvatarUrl("");
     setOrders([]);
     setAdminOrders([]);
     setPage("menu");
+
     window.location.reload();
   };
 
   const cartItems = cart?.items || [];
   const cartTotal = Number(cart?.total || 0);
-  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const cartCount = cartItems.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
 
   const currentAvatar = avatarUrl || user?.avatarUrl || "";
 
   return (
     <div className="app-shell">
       <header className="navbar">
-        <button type="button" className="brand-logo" onClick={() => setPage("menu")}>
+
+        <button
+          type="button"
+          className="brand-logo"
+          onClick={() => setPage("accueil")}
+        >
           PIZZA PETE&apos;S <span className="brand-dot">.</span>
         </button>
 
         <nav className="nav-links">
-          <button type="button" className={`nav-link ${page === "accueil" || page === "menu" ? "active" : ""}`} onClick={() => setPage("menu")}>
+
+          {/* ACCUEIL */}
+          <button
+            type="button"
+            className={`nav-link ${page === "accueil" ? "active" : ""}`}
+            onClick={() => setPage("accueil")}
+          >
+            {t.home || "Accueil"}
+          </button>
+
+          {/* MENU */}
+          <button
+            type="button"
+            className={`nav-link ${page === "menu" ? "active" : ""}`}
+            onClick={() => setPage("menu")}
+          >
             {t.menu}
           </button>
-          <button type="button" className={`nav-link ${page === "composer" ? "active" : ""}`} onClick={() => setPage("composer")}>
+
+          <button
+            type="button"
+            className={`nav-link ${page === "composer" ? "active" : ""}`}
+            onClick={() => setPage("composer")}
+          >
             {t.composer}
           </button>
-          <button type="button" className={`nav-link ${page === "commandes" ? "active" : ""}`} onClick={() => setPage("commandes")}>
+
+          <button
+            type="button"
+            className={`nav-link ${page === "commandes" ? "active" : ""}`}
+            onClick={() => setPage("commandes")}
+          >
             {t.orders}
           </button>
-          <button type="button" className={`nav-link ${page === "jackpot" ? "active" : ""}`} onClick={() => setPage("jackpot")}>
+
+          <button
+            type="button"
+            className={`nav-link ${page === "jackpot" ? "active" : ""}`}
+            onClick={() => setPage("jackpot")}
+          >
             {t.jackpot}
           </button>
+
           {user?.role === "ADMIN" && (
             <>
-              <button type="button" className={`nav-link ${page === "admin" ? "active" : ""}`} onClick={() => setPage("admin")}>
+              <button
+                type="button"
+                className={`nav-link ${page === "admin" ? "active" : ""}`}
+                onClick={() => setPage("admin")}
+              >
                 {t.admin}
               </button>
-              <button type="button" className={`nav-link ${page === "adminCatalogue" ? "active" : ""}`} onClick={() => setPage("adminCatalogue")}>
+
+              <button
+                type="button"
+                className={`nav-link ${page === "adminCatalogue" ? "active" : ""}`}
+                onClick={() => setPage("adminCatalogue")}
+              >
                 {t.adminCatalogue}
               </button>
-              <button type="button" className={`nav-link ${page === "adminJackpot" ? "active" : ""}`} onClick={() => setPage("adminJackpot")}>
+
+              <button
+                type="button"
+                className={`nav-link ${page === "adminJackpot" ? "active" : ""}`}
+                onClick={() => setPage("adminJackpot")}
+              >
                 {t.adminJackpot}
               </button>
             </>
@@ -288,6 +367,7 @@ const handleChangeOrderStatus = async (orderCode, status) => {
         </nav>
 
         <div className="nav-right">
+
           <div className="lang-pill-group" role="group" aria-label={t.langLabel}>
             {["fr", "en", "ar"].map((code) => (
               <button
@@ -304,7 +384,9 @@ const handleChangeOrderStatus = async (orderCode, status) => {
           <button
             type="button"
             className={`theme-switch ${theme === "dark" ? "dark" : ""}`}
-            onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
+            onClick={() =>
+              setTheme((prev) => (prev === "light" ? "dark" : "light"))
+            }
             title={theme === "light" ? t.themeDark : t.themeLight}
             aria-label={t.themeSwitch}
           >
@@ -314,15 +396,21 @@ const handleChangeOrderStatus = async (orderCode, status) => {
                 <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
               </svg>
             </span>
+
             <span className="theme-switch-icon">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
               </svg>
             </span>
+
             <span className="theme-switch-thumb" />
           </button>
 
-          <button type="button" className="cart-pill" onClick={() => setPage("panier")}>
+          <button
+            type="button"
+            className="cart-pill"
+            onClick={() => setPage("panier")}
+          >
             <BagIcon />
             <span>{cartTotal.toFixed(2)} {CURRENCY}</span>
             <span className="cart-badge">{cartCount}</span>
@@ -343,14 +431,25 @@ const handleChangeOrderStatus = async (orderCode, status) => {
                     <DefaultAvatarIcon />
                   )}
                 </span>
+
                 <span>{user.prenom || t.profile}</span>
               </button>
-              <button type="button" className="nav-logout-icon" onClick={handleLogout} title={t.logout}>
+
+              <button
+                type="button"
+                className="nav-logout-icon"
+                onClick={handleLogout}
+                title={t.logout}
+              >
                 <LoginIcon />
               </button>
             </>
           ) : (
-            <button type="button" className="nav-login-btn" onClick={() => setPage("login")}>
+            <button
+              type="button"
+              className="nav-login-btn"
+              onClick={() => setPage("login")}
+            >
               <LoginIcon />
               <span>{t.login}</span>
             </button>
@@ -359,9 +458,23 @@ const handleChangeOrderStatus = async (orderCode, status) => {
       </header>
 
       <main className="main-content">
-        {error && <p className="feedback-error center-error">{t[error] || error}</p>}
+        {error && (
+          <p className="feedback-error center-error">
+            {t[error] || error}
+          </p>
+        )}
 
-        {(page === "accueil" || page === "menu") && (
+        {/* NOUVELLE PAGE D'ACCUEIL */}
+        {page === "accueil" && (
+          <Home
+            t={t}
+            onGoToComposer={() => setPage("composer")}
+            onGoToMenu={() => setPage("menu")}
+          />
+        )}
+
+        {/* PAGE MENU EXISTANTE */}
+        {page === "menu" && (
           <MenuPage
             t={t}
             userId={currentUserId}
@@ -449,9 +562,13 @@ const handleChangeOrderStatus = async (orderCode, status) => {
           />
         )}
 
-        {page === "adminCatalogue" && user?.role === "ADMIN" && <AdminCatalogue t={t} />}
+        {page === "adminCatalogue" && user?.role === "ADMIN" && (
+          <AdminCatalogue t={t} />
+        )}
 
-        {page === "adminJackpot" && user?.role === "ADMIN" && <AdminJackpot t={t} lang={lang} />}
+        {page === "adminJackpot" && user?.role === "ADMIN" && (
+          <AdminJackpot t={t} lang={lang} />
+        )}
 
         {page === "jackpot" && (
           <JackpotPage
@@ -492,6 +609,10 @@ const handleChangeOrderStatus = async (orderCode, status) => {
           />
         )}
       </main>
+
+      {/* FOOTER COMMUN À TOUTES LES PAGES */}
+      <Footer onNavigate={setPage} t={t} />
+
     </div>
   );
 }

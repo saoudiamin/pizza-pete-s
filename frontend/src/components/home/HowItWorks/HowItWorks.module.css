@@ -1,0 +1,89 @@
+.section {
+  padding: 90px 8%;
+  background: #eee7dc;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+.heading {
+  margin-bottom: 45px;
+  text-align: center;
+}
+
+.heading span {
+  color: #8b1b2b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.heading h2 {
+  margin-top: 15px;
+  color: #241c19;
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 4vw, 45px);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+}
+
+.step {
+  padding: 28px;
+  border-top: 2px solid #8b1b2b;
+  border-radius: 8px;
+  background: white;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+
+.number {
+  color: #8b1b2b;
+  font-family: Georgia, serif;
+  font-size: 35px;
+}
+
+.step h3 {
+  margin: 15px 0 10px;
+  color: #241c19;
+  font-size: 19px;
+}
+
+.step p {
+  color: #78716c;
+  line-height: 1.7;
+}
+
+:is(html[data-theme="dark"], html.dark) .section {
+  background: linear-gradient(125deg, hsl(20 14% 4%), hsl(10 28% 7%));
+}
+
+:is(html[data-theme="dark"], html.dark) .heading span,
+:is(html[data-theme="dark"], html.dark) .number {
+  color: hsl(40 62% 74%);
+}
+
+:is(html[data-theme="dark"], html.dark) .heading h2,
+:is(html[data-theme="dark"], html.dark) .step h3 {
+  color: hsl(36 33% 95%);
+}
+
+:is(html[data-theme="dark"], html.dark) .step p {
+  color: hsl(34 18% 79%);
+}
+
+:is(html[data-theme="dark"], html.dark) .step {
+  border-top-color: hsl(355 78% 40%);
+  background: hsl(20 12% 9%);
+  box-shadow: 0 25px 65px -45px hsl(0 0% 0% / 90%);
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding: 60px 6%;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

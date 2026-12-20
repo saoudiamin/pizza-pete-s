@@ -12,6 +12,18 @@
   --radius: 20px;
 }
 
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: hsl(20 14% 4%);
+  --surface: hsl(20 12% 9%);
+  --burgundy: hsl(355 78% 30%);
+  --burgundy-dark: hsl(355 78% 24%);
+  --burgundy-soft: hsl(355 78% 30% / 14%);
+  --ink: hsl(36 33% 95%);
+  --muted: hsl(34 18% 79%);
+  --border: hsl(24 11% 24%);
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
