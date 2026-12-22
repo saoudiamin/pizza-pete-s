@@ -15,6 +15,8 @@ import ComposerPage from "./pages/ComposerPage";
 import Profile from "./pages/Profile.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
+import Home from "./pages/Home/Home.jsx";
+import Footer from "./components/Footer/Footer.jsx";
 import CartService from "./cartService";
 
 const API_URL = "http://localhost:8080/api/orders";
@@ -55,7 +57,7 @@ function AppContent() {
   const isConnected = Boolean(user);
   const currentUserId = user?.id || 1;
 
-  const [page, setPage] = useState("menu");
+  const [page, setPage] = useState("accueil");
   const [selectedPizzaId, setSelectedPizzaId] = useState(null);
   const [loginNotice, setLoginNotice] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
@@ -146,6 +148,36 @@ function AppContent() {
     fetchCart();
   }, [currentUserId, isConnected]);
 
+  const handleChangeStatus = async (code, status) => {
+    setError("");
+    try {
+      const res = await fetch(`${API_URL}/${encodeURIComponent(code)}/status`, {
+        method: "PATCH",
+        headers: { ...authHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) throw new Error();
+      const updated = await res.json();
+      setAdminOrders((prev) => prev.map((o) => (o.orderCode === code ? updated : o)));
+      setOrders((prev) => prev.map((o) => (o.orderCode === code ? updated : o)));
+    } catch {
+      setError("errServer");
+    }
+  };
+
+  // Le client voit les changements de statut faits par l'admin (rafraichissement toutes les 5 s)
+  useEffect(() => {
+    if (!isConnected || !getToken() || page !== "commandes") return undefined;
+    const timer = setInterval(async () => {
+      try {
+        const res = await fetch(API_URL, { headers: authHeaders() });
+        if (res.ok) setOrders(await res.json());
+      } catch {
+        // silencieux
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [isConnected, page]);
   const handleToggleFavorite = async (code) => {
     try {
       const res = await fetch(`${API_URL}/${encodeURIComponent(code)}/favorite`, {
@@ -204,12 +236,15 @@ function AppContent() {
   return (
     <div className="app-shell">
       <header className="navbar">
-        <button type="button" className="brand-logo" onClick={() => setPage("menu")}>
+        <button type="button" className="brand-logo" onClick={() => setPage("accueil")}>
           PIZZA PETE&apos;S <span className="brand-dot">.</span>
         </button>
 
         <nav className="nav-links">
-          <button type="button" className={`nav-link ${page === "accueil" || page === "menu" ? "active" : ""}`} onClick={() => setPage("menu")}>
+          <button type="button" className={`nav-link ${page === "accueil" ? "active" : ""}`} onClick={() => setPage("accueil")}>
+            {t.home || "Accueil"}
+          </button>
+          <button type="button" className={`nav-link ${page === "menu" ? "active" : ""}`} onClick={() => setPage("menu")}>
             {t.menu}
           </button>
           <button type="button" className={`nav-link ${page === "composer" ? "active" : ""}`} onClick={() => setPage("composer")}>
@@ -310,7 +345,11 @@ function AppContent() {
       <main className="main-content">
         {error && <p className="feedback-error center-error">{t[error] || error}</p>}
 
-        {(page === "accueil" || page === "menu") && (
+        {page === "accueil" && (
+          <Home t={t} onGoToComposer={() => setPage("composer")} onGoToMenu={() => setPage("menu")} />
+        )}
+
+        {page === "menu" && (
           <MenuPage
             t={t}
             userId={currentUserId}
@@ -391,6 +430,7 @@ function AppContent() {
           <AdminOrders
             t={t}
             orders={adminOrders}
+            onChangeStatus={handleChangeStatus}
             onFilterStatus={fetchAdminByStatus}
             currency={CURRENCY}
           />
@@ -439,6 +479,8 @@ function AppContent() {
           />
         )}
       </main>
+
+      <Footer onNavigate={setPage} t={t} />
     </div>
   );
 }

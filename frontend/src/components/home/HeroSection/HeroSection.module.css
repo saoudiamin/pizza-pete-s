@@ -1,0 +1,262 @@
+.hero {
+  min-height: 650px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 30px;
+  padding: 65px 2.5%;
+  overflow: hidden;
+  background: var(--bg, #f6f3ee);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.content {
+  max-width: 650px;
+  position: relative;
+  z-index: 2;
+}
+
+.eyebrow {
+  color: #8b1b2b;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.content h1 {
+  margin: 25px 0;
+  color: #241c19;
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: clamp(3rem, 8.5vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  transition: color 200ms ease;
+}
+
+.content h1 span {
+  background: linear-gradient(100deg, #8c2b13, #c07a1c, #8c2b13);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.content p {
+  max-width: 480px;
+  color: #78716c;
+  font-size: 17px;
+  line-height: 1.8;
+  transition: color 200ms ease;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 32px;
+}
+
+.actions button {
+  padding: 15px 25px;
+  border: 1px solid #8b1b2b;
+  border-radius: 30px;
+  background: #8b1b2b;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 200ms ease;
+}
+
+.actions button:hover {
+  background: #701422;
+  transform: translateY(-3px);
+}
+
+.actions .secondary {
+  background: transparent;
+  color: #8b1b2b;
+}
+
+.actions .secondary:hover {
+  background: #8b1b2b;
+  color: white;
+}
+
+.visual {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  aspect-ratio: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: auto;
+}
+
+.circle {
+  position: absolute;
+  width: 98%;
+  height: 98%;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  transition: background 200ms ease, border-color 200ms ease;
+}
+
+.pizza {
+  position: relative;
+  z-index: 1;
+  width: 82%;
+  height: 82%;
+  max-width: 100%;
+  border-radius: 50%;
+  object-fit: contain;
+  transform-origin: center;
+  animation: pizzaRotation 25s linear infinite, pizzaFloat 5s ease-in-out infinite alternate;
+  filter: drop-shadow(0 20px 25px rgb(0 0 0 / 18%));
+}
+
+.particle {
+  position: absolute;
+  z-index: 2;
+  color: #8b1b2b;
+  font-size: 28px;
+  animation: particleFloat 3s ease-in-out infinite alternate;
+}
+
+.particleOne {
+  top: 12%;
+  right: 15%;
+}
+
+.particleTwo {
+  bottom: 20%;
+  left: 5%;
+  animation-delay: 1s;
+}
+
+.particleThree {
+  top: 45%;
+  right: 0;
+  animation-delay: 1.5s;
+}
+
+@keyframes pizzaRotation {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pizzaFloat {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 -8px;
+  }
+}
+
+@keyframes particleFloat {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-15px);
+  }
+}
+
+:is(html[data-theme="dark"], html.dark) .hero {
+  background:
+    radial-gradient(ellipse 62% 82% at 63% 48%, hsl(355 78% 13% / 55%), transparent 76%),
+    linear-gradient(115deg, hsl(20 14% 4%), hsl(10 35% 7%) 58%, hsl(20 14% 4%));
+}
+
+:is(html[data-theme="dark"], html.dark) .eyebrow {
+  color: hsl(36 33% 82%);
+}
+
+:is(html[data-theme="dark"], html.dark) .content h1 span {
+  background-image: linear-gradient(100deg, hsl(40 62% 74%), hsl(36 40% 97%), hsl(40 62% 74%));
+}
+
+:is(html[data-theme="dark"], html.dark) .content h1 {
+  color: hsl(36 33% 95%);
+}
+
+:is(html[data-theme="dark"], html.dark) .content p {
+  color: hsl(34 18% 79%);
+}
+
+:is(html[data-theme="dark"], html.dark) .circle {
+  border-color: hsl(40 35% 70% / 18%);
+  background: radial-gradient(circle, hsl(355 78% 30% / 24%), transparent 68%);
+  box-shadow:
+    0 0 0 18px hsl(40 35% 70% / 3%),
+    0 0 0 19px hsl(40 35% 70% / 10%),
+    0 0 0 40px hsl(40 35% 70% / 2%),
+    0 0 0 41px hsl(40 35% 70% / 7%);
+}
+
+:is(html[data-theme="dark"], html.dark) .particle {
+  color: hsl(40 62% 74% / 80%);
+  text-shadow: 0 0 18px hsl(40 62% 74% / 35%);
+}
+
+:is(html[data-theme="dark"], html.dark) .pizza {
+  filter: drop-shadow(0 60px 100px hsl(0 0% 0% / 85%));
+}
+
+:is(html[data-theme="dark"], html.dark) .actions button {
+  border-color: hsl(355 78% 40%);
+  background: hsl(355 78% 30%);
+  color: hsl(36 33% 96%);
+}
+
+:is(html[data-theme="dark"], html.dark) .actions .secondary {
+  background: transparent;
+  color: hsl(36 33% 90%);
+}
+
+:is(html[data-theme="dark"], html.dark) .actions .secondary:hover {
+  background: hsl(355 78% 30%);
+  color: hsl(36 33% 96%);
+}
+
+@media (max-width: 768px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 35px 6%;
+    text-align: center;
+  }
+
+  .visual {
+    grid-row: 1;
+    max-width: 360px;
+  }
+
+  .content {
+    margin: auto;
+  }
+
+  .content p {
+    margin: auto;
+  }
+
+  .actions {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pizza,
+  .particle {
+    animation: none;
+  }
+}

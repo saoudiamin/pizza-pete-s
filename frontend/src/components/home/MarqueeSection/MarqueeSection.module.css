@@ -1,0 +1,34 @@
+.marquee {
+  overflow: hidden;
+  padding: 20px 0;
+  background: #8b1b2b;
+  color: white;
+  white-space: nowrap;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+:is(html[data-theme="dark"], html.dark) .marquee {
+  background: linear-gradient(90deg, hsl(355 78% 16%), hsl(10 35% 8%));
+  color: hsl(36 33% 95%);
+  border-block: 1px solid hsl(40 35% 70% / 10%);
+}
+
+.track {
+  width: max-content;
+  animation: move 22s linear infinite;
+}
+
+.track span {
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+@keyframes move {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}

@@ -78,6 +78,19 @@ public class OrderController {
         orderService.removeCartItem(id);
     }
 
+    public record StatusRequest(OrderStatus status) {}
+
+    // Changement de statut par l'administrateur (En attente, En preparation, Livree...)
+    @PatchMapping("/{code}/status")
+    public OrderResponse updateStatus(@PathVariable String code,
+                                      @RequestBody StatusRequest body,
+                                      @AuthenticationPrincipal User currentUser) {
+        requireAdmin(currentUser);
+        if (body == null || body.status() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Statut manquant");
+        }
+        return orderService.changeStatus(code, body.status(), currentUser);
+    }
     private void requireAdmin(User user) {
         if (user == null || user.getRole() != Role.ADMIN) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Réservé à l'administrateur");

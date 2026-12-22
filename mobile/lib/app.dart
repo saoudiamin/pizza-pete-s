@@ -1,142 +1,249 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import 'context/auth_context.dart';
+import 'context/cart_context.dart';
 import 'context/lang_context.dart';
 import 'context/theme_context.dart';
-import 'pages/menu_page.dart';
-import 'pages/composer_page.dart';
+import 'navigation.dart';
 import 'pages/cart_page.dart';
-import 'pages/mes_commandes_page.dart';
-import 'pages/profile_page.dart';
+import 'pages/composer_page.dart';
 import 'pages/jackpot_page.dart';
 import 'pages/login_page.dart';
-import 'pages/register_page.dart';
+import 'pages/menu_page.dart';
+import 'pages/mes_commandes_page.dart';
 import 'pages/pizza_details_page.dart';
+import 'pages/profile_page.dart';
+import 'pages/register_page.dart';
 import 'theme/app_theme.dart';
 
-class PizzaApp extends StatefulWidget {
-  const PizzaApp({super.key});
+class PizzaPetesApp extends StatelessWidget {
+  const PizzaPetesApp({super.key});
+
   @override
-  State<PizzaApp> createState() => _PizzaAppState();
+  Widget build(BuildContext context) {
+    final lang = context.watch<LangContext>();
+    final theme = context.watch<ThemeContext>();
+    return MaterialApp(
+      title: "Pizza Pete's",
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: theme.mode,
+      // Les textes viennent de LangContext ; seule la direction (RTL pour l'arabe) est imposée ici.
+      builder: (context, child) => Directionality(
+        textDirection: lang.direction,
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: const AppShell(),
+    );
+  }
 }
 
-class MyApp extends PizzaApp {
-  const MyApp({super.key});
+/// Écran principal : barre du haut, page courante, barre de navigation du bas.
+/// La navigation fonctionne par état (comme `page` dans App.jsx du web).
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
 }
 
-class _PizzaAppState extends State<PizzaApp> {
-  String page = 'menu';
-  Widget current() {
-    switch (page) {
-      case 'composer':
-        return const ComposerPage();
-      case 'cart':
-        return const CartPage();
-      case 'orders':
-        return const MesCommandesPage();
-      case 'profile':
-        return const ProfilePage();
-      case 'jackpot':
-        return const JackpotPage();
+class _AppShellState extends State<AppShell> {
+  AppPage _page = AppPage.menu;
+  int? _pizzaId;
+
+  // Page à retrouver après connexion / inscription.
+  AppPage? _returnTo;
+  int? _returnPizzaId;
+
+  static const List<AppPage> _tabs = [
+    AppPage.menu,
+    AppPage.composer,
+    AppPage.cart,
+    AppPage.orders,
+    AppPage.jackpot,
+  ];
+
+  void _go(AppPage page, {int? pizzaId}) {
+    setState(() {
+      final toAuth = page == AppPage.login || page == AppPage.register;
+      final fromAuth = _page == AppPage.login || _page == AppPage.register;
+      if (toAuth && !fromAuth) {
+        _returnTo = _page;
+        _returnPizzaId = _pizzaId;
+      }
+      _page = page;
+      _pizzaId = pizzaId;
+    });
+  }
+
+  void _afterAuth() {
+    final target = _returnTo ?? AppPage.menu;
+    final id = _returnPizzaId;
+    _returnTo = null;
+    _returnPizzaId = null;
+    _go(target, pizzaId: id);
+  }
+
+  void _back() {
+    switch (_page) {
+      case AppPage.login:
+        _go(_returnTo ?? AppPage.menu, pizzaId: _returnPizzaId);
+        _returnTo = null;
+        _returnPizzaId = null;
+        break;
+      case AppPage.register:
+        _go(AppPage.login);
+        break;
       default:
-        return const MenuPage();
+        _go(AppPage.menu);
+    }
+  }
+
+  bool get _isTab => _tabs.contains(_page) || _page == AppPage.details;
+  bool get _showBottomBar => _isTab;
+
+  int get _tabIndex {
+    if (_page == AppPage.details) return 0;
+    final i = _tabs.indexOf(_page);
+    return i < 0 ? 0 : i;
+  }
+
+  Widget _body() {
+    switch (_page) {
+      case AppPage.menu:
+        return MenuPage(go: _go);
+      case AppPage.details:
+        return PizzaDetailsPage(pizzaId: _pizzaId ?? 0, go: _go);
+      case AppPage.composer:
+        return ComposerPage(initialPizzaId: _pizzaId, go: _go);
+      case AppPage.cart:
+        return CartPage(go: _go);
+      case AppPage.orders:
+        return MesCommandesPage(go: _go);
+      case AppPage.profile:
+        return ProfilePage(go: _go);
+      case AppPage.jackpot:
+        return JackpotPage(go: _go);
+      case AppPage.login:
+        return LoginPage(
+          onSuccess: _afterAuth,
+          onGoRegister: () => _go(AppPage.register),
+        );
+      case AppPage.register:
+        return RegisterPage(
+          onSuccess: _afterAuth,
+          onGoLogin: () => _go(AppPage.login),
+        );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.watch<ThemeContext>();
     final lang = context.watch<LangContext>();
+    final theme = context.watch<ThemeContext>();
     final auth = context.watch<AuthContext>();
-    return MaterialApp(
-      title: "Pizza Pete's",
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: theme.mode,
-      builder: (ctx, child) => Directionality(
-        textDirection: lang.rtl ? TextDirection.rtl : TextDirection.ltr,
-        child: child!,
-      ),
-      onGenerateRoute: (settings) {
-        if (settings.name == '/login') {
-          return MaterialPageRoute(builder: (_) => const LoginPage());
-        }
-        if (settings.name == '/register') {
-          return MaterialPageRoute(builder: (_) => const RegisterPage());
-        }
-        if (settings.name == '/details') {
-          return MaterialPageRoute(
-            builder: (_) =>
-                PizzaDetailsPage(pizzaId: settings.arguments as int),
-          );
-        }
-        return null;
+    final cartCount = context.watch<CartContext>().itemCount;
+    final p = Pal.of(context);
+
+    final labels = {
+      AppPage.menu: lang.tr('menu'),
+      AppPage.composer: lang.tr('composer'),
+      AppPage.cart: lang.tr('navCart'),
+      AppPage.orders: lang.tr('orders'),
+      AppPage.jackpot: lang.tr('jackpot'),
+    };
+    const icons = {
+      AppPage.menu: Icons.local_pizza_outlined,
+      AppPage.composer: Icons.tune,
+      AppPage.cart: Icons.shopping_bag_outlined,
+      AppPage.orders: Icons.receipt_long_outlined,
+      AppPage.jackpot: Icons.casino_outlined,
+    };
+
+    final showBack = _page == AppPage.details ||
+        _page == AppPage.profile ||
+        _page == AppPage.login ||
+        _page == AppPage.register;
+
+    return PopScope(
+      canPop: _page == AppPage.menu,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
       },
-      home: Scaffold(
+      child: Scaffold(
         appBar: AppBar(
-          title: const Text("Pizza Pete's"),
+          leading: showBack
+              ? IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: _back,
+                )
+              : null,
+          title: Text(
+            "PIZZA PETE'S",
+            style: TextStyle(
+              color: p.accent,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.4,
+              fontSize: 20,
+            ),
+          ),
           actions: [
-            DropdownButton<String>(
-              value: lang.code,
-              items: const [
-                DropdownMenuItem(value: 'fr', child: Text('FR')),
-                DropdownMenuItem(value: 'en', child: Text('EN')),
-                DropdownMenuItem(value: 'ar', child: Text('AR')),
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.language),
+              tooltip: lang.tr('langLabel'),
+              initialValue: lang.lang,
+              onSelected: lang.setLang,
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'fr', child: Text('Français')),
+                PopupMenuItem(value: 'en', child: Text('English')),
+                PopupMenuItem(value: 'ar', child: Text('العربية')),
               ],
-              onChanged: (v) {
-                if (v != null) {
-                  lang.setLanguage(v);
-                }
-              },
             ),
             IconButton(
+              tooltip: lang.tr('themeSwitch'),
+              icon: Icon(theme.isDark ? Icons.light_mode : Icons.dark_mode),
               onPressed: theme.toggle,
-              icon: Icon(theme.dark ? Icons.light_mode : Icons.dark_mode),
             ),
             IconButton(
-              onPressed: () => setState(() => page = 'cart'),
-              icon: const Icon(Icons.shopping_cart),
+              tooltip: auth.isLoggedIn ? lang.tr('profile') : lang.tr('login'),
+              icon: Icon(auth.isLoggedIn ? Icons.person : Icons.login),
+              onPressed: () =>
+                  _go(auth.isLoggedIn ? AppPage.profile : AppPage.login),
             ),
-            if (auth.loggedIn)
-              IconButton(
-                onPressed: () => auth.logout(),
-                icon: const Icon(Icons.logout),
-              ),
           ],
         ),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1100),
-            child: current(),
-          ),
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: [
-            'menu',
-            'composer',
-            'orders',
-            'profile',
-            'jackpot',
-          ].indexOf(page).clamp(0, 4),
-          onDestinationSelected: (i) => setState(
-            () =>
-                page = ['menu', 'composer', 'orders', 'profile', 'jackpot'][i],
-          ),
-          destinations: [
-            for (final item in const [
-              ('menu', Icons.local_pizza),
-              ('composer', Icons.add_circle),
-              ('orders', Icons.receipt_long),
-              ('profile', Icons.person),
-              ('jackpot', Icons.casino),
-            ])
-              NavigationDestination(
-                icon: Icon(item.$2),
-                label: lang.tr(item.$1),
+        body: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 900),
+              child: KeyedSubtree(
+                key: ValueKey('${_page.name}-$_pizzaId'),
+                child: _body(),
               ),
-          ],
+            ),
+          ),
         ),
+        bottomNavigationBar: _showBottomBar
+            ? NavigationBar(
+                selectedIndex: _tabIndex,
+                onDestinationSelected: (i) => _go(_tabs[i]),
+                destinations: [
+                  for (final t in _tabs)
+                    NavigationDestination(
+                      icon: t == AppPage.cart
+                          ? Badge(
+                              label: Text('$cartCount'),
+                              isLabelVisible: cartCount > 0,
+                              child: Icon(icons[t]),
+                            )
+                          : Icon(icons[t]),
+                      label: labels[t] ?? '',
+                    ),
+                ],
+              )
+            : null,
       ),
     );
   }

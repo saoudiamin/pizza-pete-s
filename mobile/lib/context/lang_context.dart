@@ -1,162 +1,55 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../i18n/translations.dart';
+import '../services/api.dart';
 
 class LangContext extends ChangeNotifier {
-  String code = 'fr';
-  bool get rtl => code == 'ar';
-  String tr(String key) =>
-      translations[code]?[key] ?? translations['fr']![key] ?? key;
-  String err(Object e) {
-    final s = e.toString().replaceFirst('Exception: ', '');
-    final parts = s.split(':');
-    return parts.length > 1 ? '${tr(parts.first)} ${parts.last}' : tr(s);
-  }
+  String lang = 'fr';
 
-  void setLanguage(String value) {
-    code = value;
+  bool get isRtl => lang == 'ar';
+  TextDirection get direction => isRtl ? TextDirection.rtl : TextDirection.ltr;
+
+  Future<void> init() async {
+    final p = await SharedPreferences.getInstance();
+    final saved = p.getString('pp_lang');
+    if (saved != null && translations.containsKey(saved)) {
+      lang = saved;
+    }
     notifyListeners();
   }
-}
 
-const translations = <String, Map<String, String>>{
-  'fr': {
-    'menu': 'Menu',
-    'composer': 'Composer',
-    'orders': 'Mes commandes',
-    'profile': 'Mon profil',
-    'jackpot': 'Jackpot',
-    'login': 'Se connecter',
-    'logout': 'Déconnexion',
-    'search': 'Rechercher',
-    'loading': 'Chargement…',
-    'error': 'Une erreur est survenue',
-    'mnServer': 'Erreur serveur',
-    'mnLoadFail': 'Impossible de charger le menu.',
-    'details': 'Détails',
-    'add': 'Ajouter au panier',
-    'size': 'Taille',
-    'dough': 'Pâte',
-    'toppings': 'Garnitures',
-    'quantity': 'Quantité',
-    'total': 'Total',
-    'cart': 'Panier',
-    'empty': 'Votre panier est vide.',
-    'checkout': 'Valider la commande',
-    'name': 'Nom et prénom',
-    'phone': 'Téléphone (8 chiffres)',
-    'notes': 'Instructions',
-    'pickup': 'Retrait en boutique',
-    'ctLoginFirst': 'Connectez-vous pour utiliser votre panier.',
-    'ordersEmpty': 'Aucune commande.',
-    'favorite': 'Favori',
-    'reorder': 'Recommander',
-    'cancel': 'Annuler',
-    'status': 'Statut',
-    'save': 'Enregistrer',
-    'address': 'Adresse',
-    'city': 'Ville',
-    'first': 'Prénom',
-    'last': 'Nom',
-    'email': 'Email',
-    'spin': 'Jouer',
-    'tokens': 'Jetons',
-    'surprise': 'Surprise Me',
-    'password': 'Mot de passe',
-    'register': 'Créer un compte',
-    'dark': 'Mode sombre',
-    'language': 'Langue',
-  },
-  'en': {
-    'menu': 'Menu',
-    'composer': 'Build Pizza',
-    'orders': 'My orders',
-    'profile': 'My profile',
-    'jackpot': 'Jackpot',
-    'login': 'Sign in',
-    'logout': 'Sign out',
-    'search': 'Search',
-    'loading': 'Loading…',
-    'error': 'An error occurred',
-    'mnServer': 'Server error',
-    'mnLoadFail': 'Unable to load menu.',
-    'details': 'Details',
-    'add': 'Add to cart',
-    'size': 'Size',
-    'dough': 'Dough',
-    'toppings': 'Toppings',
-    'quantity': 'Quantity',
-    'total': 'Total',
-    'cart': 'Cart',
-    'empty': 'Your cart is empty.',
-    'checkout': 'Place order',
-    'name': 'Full name',
-    'phone': 'Phone (8 digits)',
-    'notes': 'Instructions',
-    'pickup': 'In-store pickup',
-    'ctLoginFirst': 'Sign in to use your cart.',
-    'ordersEmpty': 'No orders.',
-    'favorite': 'Favourite',
-    'reorder': 'Reorder',
-    'cancel': 'Cancel',
-    'status': 'Status',
-    'save': 'Save',
-    'address': 'Address',
-    'city': 'City',
-    'first': 'First name',
-    'last': 'Last name',
-    'email': 'Email',
-    'spin': 'Spin',
-    'tokens': 'Tokens',
-    'surprise': 'Surprise Me',
-    'password': 'Password',
-    'register': 'Create account',
-    'dark': 'Dark mode',
-    'language': 'Language',
-  },
-  'ar': {
-    'menu': 'القائمة',
-    'composer': 'اصنع بيتزا',
-    'orders': 'طلباتي',
-    'profile': 'حسابي',
-    'jackpot': 'جاكبوت',
-    'login': 'تسجيل الدخول',
-    'logout': 'خروج',
-    'search': 'بحث',
-    'loading': 'جار التحميل…',
-    'error': 'حدث خطأ',
-    'mnServer': 'خطأ بالخادم',
-    'mnLoadFail': 'تعذر تحميل القائمة.',
-    'details': 'التفاصيل',
-    'add': 'أضف إلى السلة',
-    'size': 'الحجم',
-    'dough': 'العجينة',
-    'toppings': 'الإضافات',
-    'quantity': 'الكمية',
-    'total': 'المجموع',
-    'cart': 'السلة',
-    'empty': 'سلتك فارغة.',
-    'checkout': 'تأكيد الطلب',
-    'name': 'الاسم الكامل',
-    'phone': 'الهاتف (8 أرقام)',
-    'notes': 'ملاحظات',
-    'pickup': 'استلام من المتجر',
-    'ctLoginFirst': 'سجل الدخول لاستخدام السلة.',
-    'ordersEmpty': 'لا توجد طلبات.',
-    'favorite': 'المفضلة',
-    'reorder': 'أعد الطلب',
-    'cancel': 'إلغاء',
-    'status': 'الحالة',
-    'save': 'حفظ',
-    'address': 'العنوان',
-    'city': 'المدينة',
-    'first': 'الاسم',
-    'last': 'اللقب',
-    'email': 'البريد الإلكتروني',
-    'spin': 'العب',
-    'tokens': 'الرموز',
-    'surprise': 'مفاجأة',
-    'password': 'كلمة المرور',
-    'register': 'إنشاء حساب',
-    'dark': 'الوضع الداكن',
-    'language': 'اللغة',
-  },
-};
+  Future<void> setLang(String code) async {
+    if (!translations.containsKey(code)) return;
+    lang = code;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setString('pp_lang', code);
+  }
+
+  /// tr('lgTitle')  ou  tr('mnAdded', {'name': 'Reine'})
+  String tr(String key, [Map<String, Object?>? params]) {
+    var s = translations[lang]?[key] ?? translations['fr']?[key] ?? key;
+    if (params != null) {
+      params.forEach((k, v) {
+        s = s.replaceAll('{$k}', '${v ?? ''}');
+      });
+    }
+    return s;
+  }
+
+  /// Nom de catalogue (pizza, taille, pâte, garniture) : traduit si connu, sinon tel quel.
+  String nm(String name) => translations[lang]?['cat.$name'] ?? name;
+
+  /// Statut de commande traduit.
+  String status(String code) => translations[lang]?['status.$code'] ?? code;
+
+  /// Message d'erreur lisible : clé de traduction, « mnServer:500 » ou texte du back.
+  String err(Object e) {
+    final m = e is ApiException ? e.message : e.toString();
+    if (m.startsWith('mnServer:')) {
+      return tr('mnServer', {'n': m.substring('mnServer:'.length)});
+    }
+    if (translations['fr']!.containsKey(m)) return tr(m);
+    return m;
+  }
+}

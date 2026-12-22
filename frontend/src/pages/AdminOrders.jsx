@@ -2,9 +2,13 @@ import { useState } from "react";
 import { fmt } from "../i18nAdmin";
 import { st } from "../i18nPages";
 
-const STATUS_LIST = ["ALL", "PENDING", "PREPARING", "DELIVERED", "IN_CART"];
+const STATUS_LIST = ["ALL", "PENDING", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED", "IN_CART"];
+// Statuts que l'administrateur peut attribuer à une commande
+const CHANGEABLE = ["PENDING", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"];
+// Le back refuse de modifier ces commandes
+const LOCKED = ["DELIVERED", "CANCELLED", "IN_CART"];
 
-export default function AdminOrders({ t, orders, onFilterStatus, currency = "DT" }) {
+export default function AdminOrders({ t, orders, onFilterStatus, onChangeStatus, currency = "DT" }) {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [search, setSearch] = useState("");
 
@@ -67,6 +71,7 @@ export default function AdminOrders({ t, orders, onFilterStatus, currency = "DT"
                   (s, i) => s + i.unitPrice * i.quantity,
                   0
                 );
+                const locked = LOCKED.includes(ord.status) || !onChangeStatus;
                 return (
                   <tr key={ord.id}>
                     <td>
@@ -82,7 +87,21 @@ export default function AdminOrders({ t, orders, onFilterStatus, currency = "DT"
                         : "-"}
                     </td>
                     <td>
-                      <span className="status-pill">{st(t, ord.status)}</span>
+                      {locked ? (
+                        <span className="status-pill">{st(t, ord.status)}</span>
+                      ) : (
+                        <select
+                          className="search-input"
+                          value={ord.status}
+                          onChange={(e) => onChangeStatus(ord.orderCode, e.target.value)}
+                        >
+                          {CHANGEABLE.map((s) => (
+                            <option key={s} value={s}>
+                              {st(t, s)}
+                            </option>
+                          ))}
+                        </select>
+                      )}
                     </td>
                   </tr>
                 );

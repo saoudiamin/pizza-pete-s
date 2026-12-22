@@ -1,45 +1,57 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../models/user_session.dart';
+import '../services/api.dart';
+import '../services/auth_service.dart';
 
 class AuthContext extends ChangeNotifier {
-  Map<String, dynamic>? user;
-  String? token;
-  bool get loggedIn => user != null && token != null;
-  AuthContext() {
-    _load();
-  }
-  Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
-    token = p.getString('token');
-    final id = p.getString('user.id');
-    if (token != null && id != null) {
-      user = {
-        'id': int.tryParse(id),
-        'prenom': p.getString('user.prenom') ?? '',
-        'nom': p.getString('user.nom') ?? '',
-        'email': p.getString('user.email') ?? '',
-        'telephone': p.getString('user.telephone') ?? '',
-      };
-    }
+  UserSession? user;
+
+  bool get isLoggedIn => user != null;
+  int get userId => user?.id ?? 0;
+
+  Future<void> init() async {
+    user = await AuthService.restore();
+    // Token refusé par le back (expiré, secret changé) : on se déconnecte.
+    Api.onUnauthorized = () {
+      if (user != null) {
+        logout();
+      }
+    };
     notifyListeners();
   }
 
-  Future<void> login(Map<String, dynamic> data) async {
-    final p = await SharedPreferences.getInstance();
-    token = data['token'] as String?;
-    user = data;
-    await p.setString('token', token ?? '');
-    for (final key in ['id', 'prenom', 'nom', 'email', 'telephone']) {
-      await p.setString('user.$key', '${data[key] ?? ''}');
-    }
+  Future<void> login(String email, String password) async {
+    user = await AuthService.login(email, password);
+    notifyListeners();
+  }
+
+  Future<void> register({
+    required String nom,
+    required String prenom,
+    required String email,
+    required String telephone,
+    required String password,
+  }) async {
+    user = await AuthService.register(
+      nom: nom,
+      prenom: prenom,
+      email: email,
+      telephone: telephone,
+      password: password,
+    );
     notifyListeners();
   }
 
   Future<void> logout() async {
-    final p = await SharedPreferences.getInstance();
-    await p.clear();
-    token = null;
+    await AuthService.logout();
     user = null;
+    notifyListeners();
+  }
+
+  /// Après modification du profil : garde la session à jour.
+  Future<void> updateUser(UserSession updated) async {
+    user = updated;
+    await AuthService.saveSession(updated);
     notifyListeners();
   }
 }
