@@ -466,3 +466,12 @@ Projet réalisé en équipe :
 - **Mobile :** Flutter
 - **Base de données :** PostgreSQL
 - **Dépôt GitHub :** <https://github.com/saoudiamin/pizza-pete-s>
+
+## Lancement rapide du projet (local)
+
+Pour d�marrer le projet localement :
+
+``powershell
+cd C:\Users\USER\pizza-pete-s
+powershell -ExecutionPolicy Bypass -File .\lancer-local.ps1
+``
