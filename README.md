@@ -286,7 +286,7 @@ Depuis la racine du dépôt, après avoir remplacé les deux mots de passe, cett
 
 ```powershell
 $jwt = [Convert]::ToBase64String([byte[]](1..32 | ForEach-Object { Get-Random -Maximum 256 }))
-Start-Process powershell -ArgumentList '-NoExit','-Command',"`$env:DB_PASSWORD='admin'; `$env:ADMIN_PASSWORD='fares'; `$env:JWT_SECRET='$jwt'; cd backend; .\mvnw.cmd spring-boot:run"
+Start-Process powershell -ArgumentList '-NoExit','-Command',"`$env:DB_PASSWORD='VOTRE_MOT_DE_PASSE_POSTGRESQL'; `$env:ADMIN_PASSWORD='VOTRE_MOT_DE_PASSE_ADMIN'; `$env:JWT_SECRET='$jwt'; cd backend; .\mvnw.cmd spring-boot:run"
 Start-Process powershell -ArgumentList '-NoExit','-Command','cd frontend; npm install; npm run dev'
 Start-Process powershell -ArgumentList '-NoExit','-Command','cd mobile; flutter pub get; adb reverse tcp:8080 tcp:8080; flutter run --dart-define=API_BASE=http://localhost:8080/api'
 ```
