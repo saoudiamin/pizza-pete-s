@@ -280,6 +280,19 @@ flutter run -d chrome --web-port=5173 --dart-define=API_BASE=http://localhost:80
 
 **Attention :** la configuration Android release nécessite encore des corrections concernant la permission Internet, le trafic HTTP et la signature de l'application. La procédure ci-dessus concerne principalement le développement.
 
+### 6. Tout lancer en une seule fois (Windows)
+
+Depuis la racine du dépôt, après avoir remplacé les deux mots de passe, cette commande ouvre trois terminaux : backend, frontend web et application mobile (téléphone Android branché en USB).
+
+```powershell
+$jwt = [Convert]::ToBase64String([byte[]](1..32 | ForEach-Object { Get-Random -Maximum 256 }))
+Start-Process powershell -ArgumentList '-NoExit','-Command',"`$env:DB_PASSWORD='admin'; `$env:ADMIN_PASSWORD='fares'; `$env:JWT_SECRET='$jwt'; cd backend; .\mvnw.cmd spring-boot:run"
+Start-Process powershell -ArgumentList '-NoExit','-Command','cd frontend; npm install; npm run dev'
+Start-Process powershell -ArgumentList '-NoExit','-Command','cd mobile; flutter pub get; adb reverse tcp:8080 tcp:8080; flutter run --dart-define=API_BASE=http://localhost:8080/api'
+```
+
+Le backend met quelques secondes à démarrer : si le mobile affiche une erreur réseau au début, relancez-le avec `R` une fois le backend prêt.
+
 ---
 
 ## 🔌 API REST
