@@ -53,7 +53,7 @@ Un espace administrateur web permet de gérer le catalogue, les commandes et le 
 ## 🧰 Technologies utilisées
 
 | Composant | Technologies |
-| --- | --- |
+|---|---|
 | Backend | Java 21, Spring Boot 3.4.5 |
 | Sécurité | Spring Security, JWT, BCrypt |
 | Persistance | Spring Data JPA, Hibernate |
@@ -169,7 +169,7 @@ CREATE DATABASE pizza_petes_db;
 Configuration par défaut :
 
 | Paramètre | Valeur |
-| --- | --- |
+|---|---|
 | Base de données | `pizza_petes_db` |
 | Utilisateur | `postgres` |
 | Port PostgreSQL | `5432` |
@@ -203,7 +203,7 @@ Le backend démarre sur :
 #### Variables d'environnement
 
 | Variable | Obligatoire | Description |
-| --- | --- | --- |
+|---|---|---|
 | `DB_PASSWORD` | Oui | Mot de passe PostgreSQL |
 | `JWT_SECRET` | Oui | Clé Base64 d'au moins 256 bits |
 | `ADMIN_PASSWORD` | Pour créer l'admin | Mot de passe administrateur |
@@ -272,7 +272,7 @@ adb reverse tcp:8080 tcp:8080
 flutter run --dart-define=API_BASE=http://localhost:8080/api
 ```
 
-Pour lancer l'application Flutter dans Chrome :
+Pour lancer l'application Flutter dans Chrome (arrêter d'abord le frontend web, qui utilise le même port `5173`) :
 
 ```powershell
 flutter run -d chrome --web-port=5173 --dart-define=API_BASE=http://localhost:8080/api
@@ -291,14 +291,14 @@ Le backend expose une API REST accessible à partir de :
 ### Authentification
 
 | Méthode | Endpoint | Description |
-| --- | --- | --- |
+|---|---|---|
 | POST | `/api/auth/register` | Inscription |
 | POST | `/api/auth/login` | Connexion |
 
 ### Utilisateurs et profils
 
 | Méthode | Endpoint | Description |
-| --- | --- | --- |
+|---|---|---|
 | GET | `/api/users/{id}` | Consulter un profil |
 | PUT | `/api/users/{id}` | Modifier un profil |
 
@@ -307,7 +307,7 @@ Ces routes nécessitent une authentification et un accès autorisé au profil co
 ### Catalogue et personnalisation
 
 | Méthode | Endpoint | Description |
-| --- | --- | --- |
+|---|---|---|
 | GET | `/api/pizzas` | Consulter les pizzas disponibles |
 | GET | `/api/pizzas/{id}` | Consulter les détails d'une pizza |
 | GET | `/api/toppings` | Consulter les garnitures |
@@ -318,7 +318,7 @@ Ces routes nécessitent une authentification et un accès autorisé au profil co
 ### Panier
 
 | Méthode | Endpoint | Description |
-| --- | --- | --- |
+|---|---|---|
 | GET | `/api/cart/{userId}` | Consulter le panier |
 | POST | `/api/cart/add` | Ajouter un article |
 | PUT | `/api/cart/{userId}/items/{itemId}` | Modifier une quantité |
@@ -328,7 +328,7 @@ Ces routes nécessitent une authentification et un accès autorisé au profil co
 ### Commandes
 
 | Méthode | Endpoint | Description |
-| --- | --- | --- |
+|---|---|---|
 | GET | `/api/orders` | Consulter l'historique |
 | GET | `/api/orders/{code}/status` | Consulter le statut |
 | GET | `/api/orders/{code}/items` | Consulter les articles |
@@ -341,7 +341,7 @@ L'annulation est disponible dans l'API, mais n'est pas encore proposée dans l'i
 ### Administration
 
 | Méthode | Endpoint | Description |
-| --- | --- | --- |
+|---|---|---|
 | GET / POST | `/api/admin/pizzas` | Consulter / créer des pizzas |
 | PUT / DELETE | `/api/admin/pizzas/{id}` | Modifier / supprimer une pizza |
 | GET / POST / PUT / DELETE | `/api/admin/sizes` | Gérer les tailles |
@@ -354,7 +354,7 @@ Les routes d'administration sont réservées au rôle `ADMIN`.
 ### Jackpot
 
 | Méthode | Endpoint | Description |
-| --- | --- | --- |
+|---|---|---|
 | GET | `/api/jackpot/me` | Consulter le solde et l'historique |
 | POST | `/api/jackpot/spin` | Jouer au Jackpot |
 | GET / PUT | `/api/admin/jackpot/settings` | Consulter / modifier les paramètres |
@@ -465,13 +465,4 @@ Projet réalisé en équipe :
 - **Frontend :** React
 - **Mobile :** Flutter
 - **Base de données :** PostgreSQL
-- **Dépôt GitHub :** <https://github.com/saoudiamin/pizza-pete-s>
-
-## Lancement rapide du projet (local)
-
-Pour d�marrer le projet localement :
-
-``powershell
-cd C:\Users\USER\pizza-pete-s
-powershell -ExecutionPolicy Bypass -File .\lancer-local.ps1
-``
+- **Dépôt GitHub :** https://github.com/saoudiamin/pizza-pete-s
