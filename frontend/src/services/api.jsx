@@ -1,12 +1,9 @@
 // Client HTTP unique : tous les appels à l'API Spring Boot passent par ici.
 // Il ajoute le token JWT et transforme les erreurs en ApiError.
-
 export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
 export const TOKEN_KEY = "pp_token";
 export const SESSION_KEY = "pp_session";
-
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
-
 export class ApiError extends Error {
   constructor(message, status = 0, fieldErrors = null) {
     super(message);
