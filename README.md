@@ -1,74 +1,92 @@
 # 🍕 Pizza Pete's
 
-**Pizza Pete's** est une plateforme de commande de pizzas en ligne composée de trois applications :
+**Application de commande et de gestion de pizzas — Projet 2026–2027**
 
-- Une application web développée avec React.
-- Une application mobile développée avec Flutter.
-- Une API REST développée avec Spring Boot et connectée à PostgreSQL.
-
-La plateforme permet aux clients de consulter le catalogue, personnaliser leurs pizzas, gérer leur panier, passer et suivre leurs commandes, et participer à un jeu Jackpot basé sur des tokens.
-
-Un espace administrateur web permet de gérer le catalogue, les commandes et le système Jackpot.
+Pizza Pete's est une application permettant aux clients de consulter un catalogue de pizzas, de personnaliser leurs commandes et de suivre leur historique. Le projet propose une interface Web et une application mobile qui communiquent avec un backend centralisé.
 
 ---
 
-## ✨ Fonctionnalités
+## 📌 1. Présentation du projet
 
-### 👤 Espace client
+Pizza Pete's est composée de trois parties principales :
 
-- Inscription et authentification sécurisée par JWT.
-- Consultation du catalogue et des détails des pizzas.
-- Personnalisation des pizzas : taille, pâte et garnitures.
-- Gestion du panier et des quantités.
+- **Frontend Web :** interface développée avec React.
+- **Application mobile :** application Android développée avec Flutter.
+- **Backend :** API REST développée avec Java et Spring Boot, connectée à une base de données PostgreSQL.
+
+Les deux interfaces utilisent le même backend afin de centraliser les traitements et les données.
+
+### Objectifs
+
+- Simplifier la consultation du catalogue.
+- Permettre la personnalisation des pizzas.
+- Faciliter la gestion du panier et des commandes.
+- Permettre aux clients de consulter leurs commandes.
+- Proposer une expérience cohérente sur le Web et le mobile.
+- Sécuriser l'accès aux fonctionnalités selon le rôle de l'utilisateur.
+
+---
+
+## ✨ 2. Fonctionnalités principales
+
+### Espace client
+
+- Création de compte et authentification.
+- Consultation du catalogue de pizzas.
+- Personnalisation des pizzas.
+- Sélection de la pâte, de la taille et des ingrédients.
+- Gestion du panier.
 - Validation des commandes.
 - Consultation de l'historique des commandes.
-- Suivi du statut des commandes.
-- Ajout et retrait des commandes des favoris.
-- Recommandation d'une ancienne commande.
-- Consultation et modification du profil.
-- Participation au Jackpot et consultation du solde de tokens.
+- Consultation des informations relatives aux commandes.
+- Gestion des favoris.
 
-### 🛠️ Espace administrateur
+### Espace administrateur
 
-- Gestion des pizzas : création, modification et suppression.
-- Gestion des tailles, pâtes et garnitures.
-- Consultation des commandes.
-- Modification du statut des commandes.
-- Recherche des clients pour la gestion des tokens.
-- Ajout manuel de tokens.
-- Configuration de la probabilité de gain au Jackpot.
-- Consultation du journal des mouvements de tokens.
+- Accès aux fonctionnalités réservées aux administrateurs.
+- Gestion des informations du catalogue.
+- Consultation et gestion des commandes selon les autorisations disponibles.
 
-### 🎰 Système Jackpot
+### Fonctionnalités techniques
 
-- Machine à sous composée de trois rouleaux.
-- Un token consommé par partie.
-- Trois symboles Pizza alignés permettent de gagner une pizza offerte.
-- Probabilité de gain configurable par l'administrateur.
-- Enregistrement des parties et des mouvements de tokens.
-- Attribution de tokens selon les commandes éligibles.
+- Communication entre les interfaces et le backend via une API REST.
+- Échange de données au format JSON.
+- Authentification basée sur JWT.
+- Gestion des rôles et des autorisations.
+- Persistance des données dans PostgreSQL.
 
 ---
 
-## 🧰 Technologies utilisées
+## 🏗️ 3. Architecture du projet
 
-| Composant | Technologies |
-|---|---|
-| Backend | Java 21, Spring Boot 3.4.5 |
-| Sécurité | Spring Security, JWT, BCrypt |
-| Persistance | Spring Data JPA, Hibernate |
-| Base de données | PostgreSQL |
-| Frontend web | React 19, Vite 8 |
-| Application mobile | Flutter, Dart |
-| Gestion d'état mobile | Provider |
-| Communication API | HTTP / JSON |
-| Gestion des dépendances | Maven, npm, Flutter Pub |
-| Tests backend | JUnit, Mockito |
-| Qualité frontend | Oxlint |
+Le projet suit une architecture client-serveur organisée en plusieurs couches.
 
----
+```text
+                    PIZZA PETE'S
+                         |
+             +-----------+-----------+
+             |                       |
+        FRONTEND WEB            MOBILE APP
+          React                   Flutter
+             |                       |
+             +-----------+-----------+
+                         |
+                      API REST
+                         |
+                    SPRING BOOT
+                         |
+              +----------+----------+
+              |                     |
+         Controllers             Services
+              |                     |
+              +----------+----------+
+                         |
+                  Spring Data JPA
+                         |
+                    PostgreSQL
+```
 
-## 🏗️ Architecture du projet
+### Organisation des dossiers
 
 ```text
 pizza-pete-s/
@@ -76,406 +94,431 @@ pizza-pete-s/
 ├── backend/
 │   ├── src/
 │   │   ├── main/
-│   │   │   ├── java/com/pizzapetes/backend/
-│   │   │   │   ├── config/
-│   │   │   │   ├── controllers/
-│   │   │   │   ├── dto/
-│   │   │   │   ├── entities/
-│   │   │   │   ├── Repo/
-│   │   │   │   ├── security/
-│   │   │   │   └── services/
+│   │   │   ├── java/
+│   │   │   │   └── ...
 │   │   │   └── resources/
 │   │   └── test/
 │   ├── pom.xml
-│   └── mvnw
+│   └── mvnw.cmd
 │
 ├── frontend/
-│   ├── public/
 │   ├── src/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── data/
-│   │   ├── pages/
-│   │   └── services/
-│   └── package.json
+│   ├── public/
+│   ├── package.json
+│   └── index.html
 │
 ├── mobile/
-│   ├── assets/
 │   ├── lib/
-│   │   ├── context/
-│   │   ├── i18n/
-│   │   ├── models/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   ├── theme/
-│   │   └── widgets/
+│   ├── android/
 │   ├── test/
 │   └── pubspec.yaml
 │
-├── .gitignore
-└── README.md
-```
-
-### Communication entre les applications
-
-Les applications web et mobile communiquent avec le même backend à travers une API REST utilisant HTTP, JSON et l'authentification JWT.
-
-```text
-       React (Web)                 Flutter (Mobile)
-             │                            │
-             └──────────┬─────────────────┘
-                        │
-                    API REST
-                        │
-                 Spring Boot 3.4.5
-                        │
-                  Spring Data JPA
-                        │
-                    PostgreSQL
+├── README.md
+└── .gitignore
 ```
 
 ---
 
-## ⚙️ Installation et configuration
+## 🛠️ 4. Technologies utilisées
 
-### Prérequis
+| Partie | Technologies |
+| --- | --- |
+| Frontend Web | React 19, JavaScript |
+| Outil frontend | Vite |
+| Application mobile | Flutter, Dart |
+| Backend | Java 21, Spring Boot |
+| API | REST, JSON |
+| Accès aux données | Spring Data JPA, Hibernate |
+| Base de données | PostgreSQL |
+| Sécurité | Spring Security, JWT |
+| Serveur | Tomcat embarqué |
+| Gestion des dépendances Java | Maven |
+| Gestion des dépendances Web | npm |
+| Gestion de versions | Git, GitHub |
 
-Installer les outils suivants :
+---
 
-- JDK 21.
-- Node.js 20.19+ ou 22.12+.
-- npm.
+## ⚙️ 5. Installation et configuration
+
+### 5.1 Prérequis
+
+Avant de lancer le projet, installer :
+
+- Java JDK 21.
+- Maven ou utiliser le Maven Wrapper fourni.
 - PostgreSQL.
-- Flutter SDK avec Dart 3.13.5 ou version compatible.
-- Android Studio ou un appareil Android pour tester l'application mobile.
-- Git.
+- Node.js et npm.
+- Flutter SDK.
+- Android SDK pour l'application mobile.
+- Un éditeur de code, par exemple Visual Studio Code ou IntelliJ IDEA.
 
-### 1. Cloner le dépôt
+Vérifier les installations :
 
 ```powershell
-git clone https://github.com/saoudiamin/pizza-pete-s.git
-cd pizza-pete-s
+java -version
+node -v
+npm -v
+flutter --version
 ```
 
-### 2. Préparer PostgreSQL
+Pour vérifier les appareils Android détectés :
 
-Créer une base de données :
+```powershell
+adb devices
+```
+
+### 5.2 Configuration de PostgreSQL
+
+Créer une base de données PostgreSQL destinée au projet.
+
+Exemple :
 
 ```sql
-CREATE DATABASE pizza_petes_db;
+CREATE DATABASE pizza_petes;
 ```
 
-Configuration par défaut :
+Configurer les informations de connexion dans les variables d'environnement utilisées par le backend.
 
-| Paramètre | Valeur |
-|---|---|
-| Base de données | `pizza_petes_db` |
-| Utilisateur | `postgres` |
-| Port PostgreSQL | `5432` |
+Les variables principales sont :
 
-Les tables sont gérées par Hibernate au démarrage de l'application.
+| Variable | Description |
+| --- | --- |
+| `DB_URL` | URL de connexion PostgreSQL |
+| `DB_USERNAME` | Utilisateur PostgreSQL |
+| `DB_PASSWORD` | Mot de passe PostgreSQL |
+| `JWT_SECRET` | Clé secrète utilisée pour les JWT |
+| `ADMIN_EMAIL` | Adresse du compte administrateur |
+| `ADMIN_PASSWORD` | Mot de passe du compte administrateur |
+| `CORS_ORIGIN` | Origine autorisée pour les requêtes Web |
 
-Les données initiales (tailles, pâtes, garnitures et pizzas) sont ajoutées automatiquement par le mécanisme d'initialisation du backend.
+Les valeurs par défaut éventuellement définies dans la configuration du backend restent applicables pour les variables optionnelles.
 
-### 3. Configurer et démarrer le backend
+**Important :** ne jamais publier les vrais mots de passe ou la clé JWT dans GitHub.
+
+### 5.3 Lancement du backend
 
 Ouvrir un terminal PowerShell :
 
 ```powershell
-cd backend
+cd C:\Users\USER\pizza-pete-s\backend
+```
 
+Définir les variables d'environnement :
+
+```powershell
 $env:DB_PASSWORD = "VOTRE_MOT_DE_PASSE_POSTGRESQL"
 $env:ADMIN_PASSWORD = "VOTRE_MOT_DE_PASSE_ADMIN"
+$env:JWT_SECRET = [Convert]::ToBase64String(
+    [byte[]](1..32 | ForEach-Object { Get-Random -Maximum 256 })
+)
+```
 
-$bytes = [byte[]](1..32 | ForEach-Object {
-    Get-Random -Maximum 256
-})
-$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+Lancer le backend :
 
+```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
 Le backend démarre sur :
 
-`http://localhost:8080`
+```text
+http://localhost:8080
+```
 
-#### Variables d'environnement
+Laisser ce terminal ouvert pendant l'utilisation des applications.
 
-| Variable | Obligatoire | Description |
-|---|---|---|
-| `DB_PASSWORD` | Oui | Mot de passe PostgreSQL |
-| `JWT_SECRET` | Oui | Clé Base64 d'au moins 256 bits |
-| `ADMIN_PASSWORD` | Pour créer l'admin | Mot de passe administrateur |
-| `DB_URL` | Non | URL JDBC de la base |
-| `DB_USERNAME` | Non | Utilisateur PostgreSQL |
-| `ADMIN_EMAIL` | Non | E-mail administrateur |
-| `CORS_ORIGIN` | Non | Origine autorisée par CORS |
+### 5.4 Lancement du frontend Web
 
-Valeurs par défaut :
-
-- `DB_URL` : `jdbc:postgresql://localhost:5432/pizza_petes_db`
-- `DB_USERNAME` : `postgres`
-- `ADMIN_EMAIL` : `admin@pizzapetes.tn`
-- `CORS_ORIGIN` : `http://localhost:5173`
-
-**Important :** les variables d'environnement doivent être définies dans chaque nouveau terminal avant de démarrer le backend.
-
-### 4. Démarrer le frontend web
-
-Ouvrir un deuxième terminal PowerShell :
+Ouvrir un deuxième terminal :
 
 ```powershell
-cd frontend
+cd C:\Users\USER\pizza-pete-s\frontend
+```
+
+Installer les dépendances :
+
+```powershell
 npm install
+```
+
+Lancer le serveur de développement :
+
+```powershell
 npm run dev
 ```
 
-Application web :
+Le frontend Web est accessible à l'adresse :
 
-`http://localhost:5173`
-
-Autres commandes :
-
-```powershell
-npm run build
-npm run preview
-npm run lint
+```text
+http://localhost:5173
 ```
 
-La configuration `VITE_API_URL` est partiellement utilisée dans le frontend. Certaines requêtes utilisent encore une URL locale codée directement dans le code.
-
-### 5. Démarrer l'application mobile
+### 5.5 Lancement de l'application mobile
 
 Ouvrir un troisième terminal :
 
 ```powershell
-cd mobile
-flutter pub get
-flutter run
+cd C:\Users\USER\pizza-pete-s\mobile
 ```
 
-Pour un émulateur Android, l'adresse du backend est :
+Installer les dépendances Flutter :
 
-`http://10.0.2.2:8080/api`
+```powershell
+flutter pub get
+```
 
-Pour personnaliser l'adresse de l'API :
+#### A. Utilisation avec un téléphone Android physique
+
+1. Activer les options développeur sur le téléphone.
+2. Activer le débogage USB.
+3. Brancher le téléphone à l'ordinateur.
+4. Vérifier que le téléphone est détecté :
+
+```powershell
+adb devices
+```
+
+1. Activer le transfert du port 8080 :
+
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb reverse tcp:8080 tcp:8080
+```
+
+1. Lancer l'application en remplaçant `DEVICE_ID` par l'identifiant affiché par `adb devices` :
+
+```powershell
+flutter run -d DEVICE_ID --dart-define=API_BASE=http://127.0.0.1:8080/api
+```
+
+L'adresse `127.0.0.1` fonctionne ici grâce à la redirection ADB entre le téléphone et l'ordinateur.
+
+#### B. Utilisation avec un émulateur Android
+
+Pour un émulateur Android, utiliser :
 
 ```powershell
 flutter run --dart-define=API_BASE=http://10.0.2.2:8080/api
 ```
 
-Pour un téléphone Android connecté en USB, avec ADB :
+L'adresse `10.0.2.2` permet à l'émulateur Android d'accéder au serveur exécuté sur l'ordinateur.
+
+#### C. Utilisation avec Chrome
+
+Pour lancer l'application Flutter dans Chrome :
 
 ```powershell
-adb reverse tcp:8080 tcp:8080
-flutter run --dart-define=API_BASE=http://localhost:8080/api
+flutter run -d chrome --web-port=5174 --dart-define=API_BASE=http://localhost:8080/api
 ```
 
-Pour lancer l'application Flutter dans Chrome (arrêter d'abord le frontend web, qui utilise le même port `5173`) :
+Le port `5174` évite le conflit avec le frontend React qui utilise le port `5173`.
+
+---
+
+## 🚀 6. Tout lancer en une seule fois (Windows)
+
+Depuis la racine du dépôt, après avoir remplacé les deux mots de passe, cette commande ouvre trois terminaux : backend, frontend Web et application mobile.
+
+Le téléphone Android doit être branché en USB et le débogage USB doit être activé.
+
+Exécuter ce script dans PowerShell :
 
 ```powershell
-flutter run -d chrome --web-port=5173 --dart-define=API_BASE=http://localhost:8080/api
-```
+$jwt = [Convert]::ToBase64String(
+    [byte[]](1..32 | ForEach-Object { Get-Random -Maximum 256 })
+)
 
-**Attention :** la configuration Android release nécessite encore des corrections concernant la permission Internet, le trafic HTTP et la signature de l'application. La procédure ci-dessus concerne principalement le développement.
-
-### 6. Tout lancer en une seule fois (Windows)
-
-Depuis la racine du dépôt, après avoir remplacé les deux mots de passe, cette commande ouvre trois terminaux : backend, frontend web et application mobile (téléphone Android branché en USB).
-
-```powershell
-$jwt = [Convert]::ToBase64String([byte[]](1..32 | ForEach-Object { Get-Random -Maximum 256 }))
 Start-Process powershell -ArgumentList '-NoExit','-Command',"`$env:DB_PASSWORD='VOTRE_MOT_DE_PASSE_POSTGRESQL'; `$env:ADMIN_PASSWORD='VOTRE_MOT_DE_PASSE_ADMIN'; `$env:JWT_SECRET='$jwt'; cd backend; .\mvnw.cmd spring-boot:run"
+
 Start-Process powershell -ArgumentList '-NoExit','-Command','cd frontend; npm install; npm run dev'
-Start-Process powershell -ArgumentList '-NoExit','-Command','cd mobile; flutter pub get; adb reverse tcp:8080 tcp:8080; flutter run --dart-define=API_BASE=http://localhost:8080/api'
+
+Start-Process powershell -ArgumentList '-NoExit','-Command','cd mobile; flutter pub get; $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"; & $adb reverse tcp:8080 tcp:8080; flutter devices'
 ```
 
-Le backend met quelques secondes à démarrer : si le mobile affiche une erreur réseau au début, relancez-le avec `R` une fois le backend prêt.
+Après l'ouverture des trois terminaux :
+
+1. Vérifier que le backend a bien démarré.
+2. Vérifier que le téléphone apparaît dans la liste des appareils Flutter.
+3. Récupérer son identifiant.
+4. Dans le terminal mobile, lancer :
+
+```powershell
+flutter run -d DEVICE_ID --dart-define=API_BASE=http://127.0.0.1:8080/api
+```
+
+Le backend doit être prêt avant de tester les fonctionnalités mobiles. Si le téléphone est déconnecté puis reconnecté, réexécuter la commande `adb reverse`.
 
 ---
 
-## 🔌 API REST
+## 🔌 7. API REST
 
-Le backend expose une API REST accessible à partir de :
+Le backend expose une API REST utilisée par les applications Web et mobile.
 
-`http://localhost:8080/api`
+**Adresse de base :**
 
-### Authentification
+```text
+http://localhost:8080/api
+```
 
-| Méthode | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Inscription |
-| POST | `/api/auth/login` | Connexion |
+Les échanges utilisent le format JSON.
 
-### Utilisateurs et profils
+### Principales catégories de fonctionnalités
 
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | `/api/users/{id}` | Consulter un profil |
-| PUT | `/api/users/{id}` | Modifier un profil |
+| Catégorie | Description |
+| --- | --- |
+| Authentification | Inscription et connexion |
+| Utilisateurs | Gestion des comptes |
+| Catalogue | Consultation des pizzas |
+| Personnalisation | Gestion des pâtes, tailles et ingrédients |
+| Panier | Ajout, modification et suppression d'articles |
+| Commandes | Création et consultation des commandes |
+| Favoris | Gestion des pizzas favorites |
+| Administration | Fonctionnalités réservées aux administrateurs |
 
-Ces routes nécessitent une authentification et un accès autorisé au profil concerné.
-
-### Catalogue et personnalisation
-
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | `/api/pizzas` | Consulter les pizzas disponibles |
-| GET | `/api/pizzas/{id}` | Consulter les détails d'une pizza |
-| GET | `/api/toppings` | Consulter les garnitures |
-| GET | `/api/sizes` | Consulter les tailles |
-| GET | `/api/doughs` | Consulter les pâtes |
-| POST | `/api/compositions/validate` | Valider une composition |
-
-### Panier
-
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | `/api/cart/{userId}` | Consulter le panier |
-| POST | `/api/cart/add` | Ajouter un article |
-| PUT | `/api/cart/{userId}/items/{itemId}` | Modifier une quantité |
-| DELETE | `/api/cart/{userId}/items/{itemId}` | Supprimer un article |
-| POST | `/api/cart/{userId}/checkout` | Valider le panier et créer une commande |
-
-### Commandes
-
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | `/api/orders` | Consulter l'historique |
-| GET | `/api/orders/{code}/status` | Consulter le statut |
-| GET | `/api/orders/{code}/items` | Consulter les articles |
-| PATCH | `/api/orders/{code}/favorite` | Gérer les favoris |
-| POST | `/api/orders/{code}/reorder` | Recommander une commande |
-| PATCH | `/api/orders/{code}/cancel` | Annuler une commande |
-
-L'annulation est disponible dans l'API, mais n'est pas encore proposée dans l'interface web ou mobile.
-
-### Administration
-
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET / POST | `/api/admin/pizzas` | Consulter / créer des pizzas |
-| PUT / DELETE | `/api/admin/pizzas/{id}` | Modifier / supprimer une pizza |
-| GET / POST / PUT / DELETE | `/api/admin/sizes` | Gérer les tailles |
-| GET / POST / PUT / DELETE | `/api/admin/doughs` | Gérer les pâtes |
-| GET / POST / PUT / DELETE | `/api/admin/toppings` | Gérer les garnitures |
-| PATCH | `/api/admin/orders/{code}/status` | Modifier le statut d'une commande |
-
-Les routes d'administration sont réservées au rôle `ADMIN`.
-
-### Jackpot
-
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | `/api/jackpot/me` | Consulter le solde et l'historique |
-| POST | `/api/jackpot/spin` | Jouer au Jackpot |
-| GET / PUT | `/api/admin/jackpot/settings` | Consulter / modifier les paramètres |
-| GET | `/api/admin/jackpot/users?query=` | Rechercher un client |
-| POST | `/api/admin/jackpot/tokens` | Ajouter des tokens |
-| GET | `/api/admin/jackpot/log` | Consulter le journal |
+Les routes exactes sont définies dans les contrôleurs REST du dossier `backend/src/main/java`.
 
 ---
 
-## 🔐 Sécurité
+## 🔐 8. Sécurité
 
-Le backend utilise plusieurs mécanismes de protection :
+La sécurité de l'application repose sur plusieurs mécanismes :
 
-- Authentification JWT.
-- Hachage des mots de passe avec BCrypt.
-- Gestion des rôles `CLIENT` et `ADMIN`.
-- Protection des routes administrateur.
-- Contrôle de propriété des ressources personnelles.
-- Configuration CORS.
-- Gestion des secrets par variables d'environnement.
-- Vérification des données reçues par l'API.
+- **Spring Security :** contrôle l'accès aux ressources.
+- **JWT :** permet de transmettre un jeton d'authentification.
+- **Gestion des rôles :** distingue les autorisations des clients et des administrateurs.
+- **Validation des données :** contrôle les informations reçues par le backend.
+- **Variables d'environnement :** protège les informations sensibles de configuration.
+- **CORS :** contrôle les origines autorisées à communiquer avec l'API.
 
-Les tokens JWT ont une durée de validité configurée à 24 heures.
+Pour un déploiement en production, il est nécessaire d'utiliser HTTPS et de configurer correctement les secrets, les accès et les paramètres de sécurité.
 
 ---
 
-## 🎟️ Règles du système de tokens
-
-Les tokens permettent aux clients de participer au Jackpot.
-
-- Une partie consomme un token.
-- Les commandes payantes peuvent donner droit à des tokens selon leur montant.
-- La règle d'attribution est basée sur une tranche de 20 DT, avec un minimum d'un token pour une commande payante.
-- Les administrateurs peuvent ajouter entre 1 et 1000 tokens par opération.
-- Les tokens gagnés grâce à une commande annulée peuvent être retirés.
-- Le solde ne devient pas négatif.
-- Chaque mouvement est enregistré dans le journal des tokens.
-
-La probabilité de gain du Jackpot est configurable par l'administrateur et vaut 10 % par défaut.
-
----
-
-## 🧪 Tests et qualité
+## 🧪 9. Tests et vérifications
 
 ### Backend
 
+Depuis le dossier `backend` :
+
 ```powershell
-cd backend
 .\mvnw.cmd test
 ```
 
-Le projet comprend des tests de services avec JUnit et Mockito.
+### Frontend Web
 
-Le test de chargement du contexte Spring nécessite également une configuration PostgreSQL et les variables d'environnement nécessaires.
-
-### Frontend
+Depuis le dossier `frontend` :
 
 ```powershell
-cd frontend
-npm run lint
+npm install
 npm run build
 ```
 
 ### Application mobile
 
+Depuis le dossier `mobile` :
+
 ```powershell
-cd mobile
+flutter pub get
 flutter analyze
 flutter test
 ```
 
----
-
-## ⚠️ Limites connues
-
-Les points suivants restent à améliorer :
-
-- Aucun paiement en ligne n'est intégré.
-- La déconnexion est locale : aucun mécanisme de révocation JWT côté serveur.
-- L'application mobile ne possède pas d'espace administrateur.
-- L'application mobile ne possède pas de page d'accueil équivalente au site web.
-- Certaines traductions de la page d'accueil web restent à intégrer.
-- L'annulation d'une commande n'est pas encore accessible depuis les interfaces client.
-- La configuration de production Android doit être finalisée.
-- Aucune configuration Docker, CI/CD ou déploiement n'est actuellement fournie dans le dépôt.
+Ces commandes permettent respectivement de vérifier les dépendances, d'analyser le code Flutter et d'exécuter les tests disponibles.
 
 ---
 
-## 👥 Équipe du projet
+## ⚠️ 10. Problèmes fréquents
 
-Projet réalisé en équipe :
+### Le backend ne démarre pas
 
-- Fares Gueddich
-- Med Amin Saoudi
-- Mariem Souibki
-- Yosr Meftehi
-- Nourane Sanaa
+Vérifier :
+
+- Que PostgreSQL est démarré.
+- Que le nom de la base de données est correct.
+- Que `DB_PASSWORD` est correct.
+- Que `JWT_SECRET` est défini.
+- Que le port 8080 n'est pas déjà utilisé.
+
+### Le frontend ne démarre pas
+
+Vérifier que les dépendances sont installées :
+
+```powershell
+npm install
+```
+
+Puis relancer :
+
+```powershell
+npm run dev
+```
+
+### Le téléphone ne détecte pas le backend
+
+Vérifier que :
+
+1. Le backend fonctionne sur le port 8080.
+2. Le téléphone est détecté par ADB :
+
+```powershell
+adb devices
+```
+
+1. La redirection ADB est active :
+
+```powershell
+adb reverse --list
+```
+
+1. L'application a été lancée avec la bonne adresse :
+
+```text
+http://127.0.0.1:8080/api
+```
+
+### Erreur de connexion sur l'émulateur
+
+Utiliser :
+
+```text
+http://10.0.2.2:8080/api
+```
+
+Ne pas utiliser `127.0.0.1` comme adresse du backend dans l'émulateur Android.
+
+### Port déjà utilisé
+
+Vérifier qu'aucune autre application n'utilise le port concerné avant de relancer le serveur.
 
 ---
 
-## 📌 Informations du projet
+## 📋 11. Limites et évolutions possibles
 
-- **Nom :** Pizza Pete's
-- **Type :** Plateforme de commande de pizzas
-- **Architecture :** Client-serveur avec API REST
-- **Applications :** Web et mobile
-- **Backend :** Spring Boot
-- **Frontend :** React
-- **Mobile :** Flutter
-- **Base de données :** PostgreSQL
-- **Dépôt GitHub :** https://github.com/saoudiamin/pizza-pete-s
+Les évolutions possibles du projet comprennent :
+
+- Amélioration du suivi des commandes.
+- Ajout de fonctionnalités de recommandation.
+- Renforcement des tests automatisés.
+- Optimisation des performances.
+- Déploiement du backend et de la base de données sur un serveur distant.
+- Configuration HTTPS pour la production.
+- Publication de l'application mobile.
+
+Les fonctionnalités réellement disponibles dépendent de la version du code livrée par l'équipe.
+
+---
+
+## 👥 12. Équipe du projet
+
+**Projet :** Pizza Pete's  
+**Année universitaire :** 2026–2027  
+**Méthodologie :** Scrum  
+**Gestion du projet :** Jira
+
+Projet réalisé dans le cadre d'un travail universitaire collaboratif.
+
+---
+
+## 📄 Licence
+
+Projet académique. Toute utilisation ou redistribution doit respecter les conditions définies par l'équipe.
