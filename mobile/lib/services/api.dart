@@ -7,7 +7,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///  - Chrome / Windows : flutter run -d chrome --web-port=5173 --dart-define=API_BASE=http://localhost:8080/api
 ///  - Téléphone réel : --dart-define=API_BASE=http://IP_DU_PC:8080/api
 const String apiBase =
-    String.fromEnvironment('API_BASE', defaultValue: 'http://10.0.2.2:8080/api');
+    String.fromEnvironment(
+      'API_BASE',
+      defaultValue: 'http://127.0.0.1:8080/api',
+    );
 
 const String tokenKey = 'pp_token';
 const String sessionKey = 'pp_session';

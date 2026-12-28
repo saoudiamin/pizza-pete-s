@@ -12,6 +12,15 @@
   --radius: 20px;
 }
 
+html[data-theme="dark"] {
+  --bg: #141110;
+  --surface: #221c1a;
+  --ink: #f4ece6;
+  --muted: #c8bbb2;
+  --border: #382e2b;
+  --burgundy-soft: #402328;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -537,7 +546,7 @@ html[dir="rtl"] #root {
 .admin-table th,
 .admin-table td {
   padding: 13px 10px;
-  border-bottom: 1px solid #f0ebe3;
+  border-bottom: 1px solid var(--border);
   font-size: 0.9rem;
 }
 
